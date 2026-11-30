@@ -33,6 +33,7 @@ const { WorkflowTemplatePage } = require('../pages/workflow/workflowTemplatePage
 const { WorkflowTemplateEditPage } = require('../pages/workflow/workflowTemplateEditPage');
 const { WorkflowPublishPage } = require('../pages/workflow/workflowPublishPage');
 const { WorkItemsPage } = require('../pages/service/workItemsPage');
+const { ChangeServiceWorkflowPage } = require('../pages/service/changeServiceWorkflowPage');
 const { ConversationMessagePage } = require('../pages/conversation/conversationMessagePage');
 const { ConversationFollowPage } = require('../pages/conversation/conversationFollowPage');
 const { ConversationStarPage } = require('../pages/conversation/conversationStarPage');
@@ -138,6 +139,9 @@ const test = base.test.extend({
 
   // ---- Deliverable work items / workflow materialization (63071) ----
   workItemsPage: async ({ page }, use) => use(new WorkItemsPage(page)),
+
+  // ---- Change Service Workflow (63073): single change, removal, bulk change ----
+  changeServiceWorkflowPage: async ({ page }, use) => use(new ChangeServiceWorkflowPage(page)),
 
   // ---- conversation feature (Write Conversation Message - COMM) ----
   conversationMessagePage: async ({ page }, use) => use(new ConversationMessagePage(page)),

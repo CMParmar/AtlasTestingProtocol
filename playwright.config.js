@@ -100,6 +100,10 @@ export default defineConfig({
     ['./reporters/serviceitem-reporter.js', { module: 'Materialize Workflow', outputDir: `${modulesDir}/materialize-workflow`, filePrefix: 'Atlas_MaterializeWorkflow',
       shortTitle: 'Materialize Workflow for Service (63071)', useCase: '63071 Materialize Workflow for Service (sandbox: Add Deliverable with a workflow template; Deliverable Actions -> Change Workflow; Work Items tab)',
       records: { label: 'Records', columns: [['Name', 'Name', 50], ['Record Type', 'Record Type', 18], ['Details', 'Details', 90]] } }],
+    // Change Service Workflow (63073): same reporter, own dated workbook (records: Deliverable Type, templates, Deliverables; Updates sheet)
+    ['./reporters/serviceitem-reporter.js', { module: 'Change Service Workflow', outputDir: `${modulesDir}/change-service-workflow`, filePrefix: 'Atlas_ChangeServiceWorkflow',
+      shortTitle: 'Change Service Workflow (63073)', useCase: '63073 Change Service Workflow (sandbox: Deliverable Actions -> Change Workflow / Remove Workflow; Workflow Template Actions -> Update Workflow for multiple services)',
+      records: { label: 'Records', columns: [['Name', 'Name', 50], ['Record Type', 'Record Type', 18], ['Details', 'Details', 90]] } }],
     // Publish Workflow Template Version (63090): same reporter, own dated workbook (+ "Updates" sheet = version states before / after)
     ['./reporters/serviceitem-reporter.js', { module: 'Publish Workflow Template', outputDir: `${modulesDir}/publish-workflow-template`, filePrefix: 'Atlas_PublishWorkflowTemplate',
       shortTitle: 'Publish Workflow Template Version (63090)', useCase: '63090 Publish Workflow Template Version (sandbox: /WorkflowTemplate/Edit/{id} -> Versions tab: Publish / Unpublish)',
