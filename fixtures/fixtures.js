@@ -32,6 +32,10 @@ const { ServiceItemEditPage } = require('../pages/service/serviceItemEditPage');
 const { WorkflowTemplatePage } = require('../pages/workflow/workflowTemplatePage');
 const { WorkflowTemplateEditPage } = require('../pages/workflow/workflowTemplateEditPage');
 const { WorkflowPublishPage } = require('../pages/workflow/workflowPublishPage');
+const { ReportEditPage } = require('../pages/report/reportEditPage');
+const { ReportPublishPage } = require('../pages/report/reportPublishPage');
+const { ReportExecutePage } = require('../pages/report/reportExecutePage');
+const { MessagePresentationPage } = require('../pages/messages/messagePresentationPage');
 const { WorkItemsPage } = require('../pages/service/workItemsPage');
 const { CancelServicePage } = require('../pages/service/cancelServicePage');
 const { CompleteServicePage } = require('../pages/service/completeServicePage');
@@ -178,6 +182,18 @@ const test = base.test.extend({
 
   // ---- workflow template feature (Simulate Workflow Template Version - TASK, /WorkflowTemplate/Edit/{id}) ----
   workflowSimulationPage: async ({ page }, use) => use(new WorkflowSimulationPage(page)),
+
+  // ---- report feature (View & Edit Report - CORE Reporting, 62889, /Report/Edit/{id}) ----
+  reportEditPage: async ({ page }, use) => use(new ReportEditPage(page)),
+
+  // ---- report feature (Publish Report Version - CORE Reporting, 62909, /Report/Edit/{id}) ----
+  reportPublishPage: async ({ page }, use) => use(new ReportPublishPage(page)),
+
+  // ---- report feature (Execute Report - CORE Reporting, 62690, Run Report -> /Report/Run, exports, History) ----
+  reportExecutePage: async ({ page }, use) => use(new ReportExecutePage(page)),
+
+  // ---- User-Facing Message Presentation Standard (62727), observed on the Report pages ----
+  messagePresentationPage: async ({ page }, use) => use(new MessagePresentationPage(page)),
 });
 
 module.exports = { test, expect: base.expect };

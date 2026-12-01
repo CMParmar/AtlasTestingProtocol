@@ -119,6 +119,21 @@ export default defineConfig({
       shortTitle: 'View & Edit Workflow Template (63063)', useCase: '63063 View & Edit Workflow Template (sandbox: /WorkflowTemplate/Edit/{id})',
       records: { label: 'Workflow Templates', columns: [['Template Name', 'Template Name', 44], ['Creation Method', 'Creation Method', 20], ['Default Service Stage', 'Default Service Stage', 16],
         ['Description', 'Description', 44], ['Version Status', 'Version Status', 12], ['Version Number', 'Version Number', 10], ['Workflow Steps', 'Workflow Steps', 10]] } }],
+    // View & Edit Report (62889): same reporter, own dated workbook (+ "Updates" sheet = before / after values) in reports/excel/view-edit-report
+    ['./reporters/serviceitem-reporter.js', { module: 'View & Edit Report', outputDir: `${modulesDir}/view-edit-report`, filePrefix: 'Atlas_ViewEditReport',
+      shortTitle: 'View & Edit Report (62889)', useCase: '62889 View & Edit Report (sandbox: /Report/Edit/{id})',
+      records: { label: 'Reports', columns: [['Report Name', 'Report Name', 44], ['Description', 'Description', 44], ['Keywords', 'Keywords', 28],
+        ['Setup', 'Setup', 40], ['Version Status', 'Version Status', 34], ['Version Number', 'Version Number', 10]] } }],
+    // Publish Report Version (62909): same reporter, own dated workbook (+ "Updates" sheet = version states before / after) in reports/excel/publish-report-version
+    ['./reporters/serviceitem-reporter.js', { module: 'Publish Report Version', outputDir: `${modulesDir}/publish-report-version`, filePrefix: 'Atlas_PublishReportVersion',
+      shortTitle: 'Publish Report Version (62909)', useCase: '62909 Publish Report Version (sandbox: /Report/Edit/{id} -> Publish Report / Unpublish)',
+      records: { label: 'Reports', columns: [['Report Name', 'Report Name', 44], ['Description', 'Description', 44], ['Keywords', 'Keywords', 28],
+        ['Setup', 'Setup', 40], ['Version Status', 'Version Status', 34], ['Version Number', 'Version Number', 10]] } }],
+    // Execute Report (62690): same reporter, own dated workbook in reports/excel/execute-report
+    ['./reporters/serviceitem-reporter.js', { module: 'Execute Report', outputDir: `${modulesDir}/execute-report`, filePrefix: 'Atlas_ExecuteReport',
+      shortTitle: 'Execute Report (62690)', useCase: '62690 Execute Report (sandbox: /Report/Edit/{id} -> Run Report -> /Report/Run)',
+      records: { label: 'Reports', columns: [['Report Name', 'Report Name', 44], ['Description', 'Description', 44], ['Keywords', 'Keywords', 28],
+        ['Setup', 'Setup', 40], ['Version Status', 'Version Status', 34], ['Version Number', 'Version Number', 10]] } }],
   ],
   use: {
     baseURL: process.env.BASE_URL || 'https://atlassandbox.xeosoftware.com',
