@@ -100,10 +100,24 @@ class ServiceEditPage extends ServicePage {
     await this.pick(this.status, { text: statusText });
     await this.saveButton.click();
     await expect(this.completeConfirm, 'Completion confirmation').toBeVisible();
-    await Promise.all([
-      this.page.waitForResponse(r => r.request().method() === 'POST' && EDIT.test(r.url()), { timeout: 30_000 }),
-      this.completeConfirm.click(),
-    ]);
+    // "Mark deliverable as complete?" fades in: a click during the fade is lost and the dialog stays open, so wait for
+    // the dialog to be shown and click again until the form is posted
+    const dialog = this.page.locator('.modal').filter({ has: this.completeConfirm });
+    await expect(dialog).toHaveClass(/\bshow\b/, { timeout: 10_000 }).catch(() => {});
+    await this.page.waitForTimeout(400);
+    const posted = this.page.waitForResponse(r => r.request().method() === 'POST' && EDIT.test(r.url()), { timeout: 90_000 });
+    let sent = false;
+    const onRequest = r => { if (r.method() === 'POST' && EDIT.test(r.url())) sent = true; };
+    this.page.on('request', onRequest);
+    try {
+      await expect(async () => {
+        if (!sent && (await this.completeConfirm.isVisible())) await this.completeConfirm.click({ timeout: 3_000 });
+        await expect.poll(() => sent, { timeout: 4_000 }).toBe(true);
+      }).toPass({ timeout: 45_000, intervals: [500, 1_000] });
+    } finally {
+      this.page.off('request', onRequest);
+    }
+    await posted;
     await this.page.waitForLoadState('load');
     await this.page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   }
