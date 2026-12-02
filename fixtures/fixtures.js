@@ -32,14 +32,25 @@ const { ServiceItemEditPage } = require('../pages/service/serviceItemEditPage');
 const { WorkflowTemplatePage } = require('../pages/workflow/workflowTemplatePage');
 const { WorkflowTemplateEditPage } = require('../pages/workflow/workflowTemplateEditPage');
 const { WorkflowPublishPage } = require('../pages/workflow/workflowPublishPage');
+const { ReportEditPage } = require('../pages/report/reportEditPage');
+const { ReportPublishPage } = require('../pages/report/reportPublishPage');
+const { ReportExecutePage } = require('../pages/report/reportExecutePage');
+const { MessagePresentationPage } = require('../pages/messages/messagePresentationPage');
 const { WorkItemsPage } = require('../pages/service/workItemsPage');
 const { ChangeServiceWorkflowPage } = require('../pages/service/changeServiceWorkflowPage');
 const { WorkItemReadinessPage } = require('../pages/service/workItemReadinessPage');
 const { CreateWorkItemPage } = require('../pages/service/createWorkItemPage');
+const { CancelServicePage } = require('../pages/service/cancelServicePage');
+const { CompleteServicePage } = require('../pages/service/completeServicePage');
 const { ConversationMessagePage } = require('../pages/conversation/conversationMessagePage');
 const { ConversationFollowPage } = require('../pages/conversation/conversationFollowPage');
 const { ConversationStarPage } = require('../pages/conversation/conversationStarPage');
 const { NotifyUserPage } = require('../pages/notification/notifyUserPage');
+const { TimeClockEditPage } = require('../pages/timeclock/timeClockEditPage');
+const { ProjectDashboardPage } = require('../pages/dashboard/projectDashboardPage');
+const { RecentlyViewedPage } = require('../pages/recentlyViewed/recentlyViewedPage');
+const { NotificationSettingsPage } = require('../pages/setting/notificationSettingsPage');
+const { WorkflowSimulationPage } = require('../pages/workflowTemplate/workflowSimulationPage');
 
 /** Page objects injected into every test. */
 const test = base.test.extend({
@@ -150,6 +161,11 @@ const test = base.test.extend({
 
   // ---- Create Work Item (62493): "+ Work Item" drawer on the Deliverable, work item page History / Audit ----
   createWorkItemPage: async ({ page }, use) => use(new CreateWorkItemPage(page)),
+  // ---- service feature (Cancel Service, 62476 - "Deliverable" in the UI) ----
+  cancelServicePage: async ({ page }, use) => use(new CancelServicePage(page)),
+
+  // ---- service feature (Complete Service, 62477 - "Deliverable" in the UI) ----
+  completeServicePage: async ({ page }, use) => use(new CompleteServicePage(page)),
 
   // ---- conversation feature (Write Conversation Message - COMM) ----
   conversationMessagePage: async ({ page }, use) => use(new ConversationMessagePage(page)),
@@ -162,6 +178,33 @@ const test = base.test.extend({
 
   // ---- notification feature (Notify User - COMM / Xselera) ----
   notifyUserPage: async ({ page }, use) => use(new NotifyUserPage(page)),
+
+  // ---- time clock feature (View & Edit TimeClock - TASK, "Time Entry" in the UI) ----
+  timeClockEditPage: async ({ page }, use) => use(new TimeClockEditPage(page)),
+
+  // ---- dashboard feature (View Project Dashboard - SERV, Bold BI embed) ----
+  projectDashboardPage: async ({ page }, use) => use(new ProjectDashboardPage(page)),
+
+  // ---- core feature (View Recently Viewed Records - CORE, /RecentlyViewed) ----
+  recentlyViewedPage: async ({ page }, use) => use(new RecentlyViewedPage(page)),
+
+  // ---- settings feature (Update Setting / Save Setting - SETT, /Setting/NotificationSettings) ----
+  notificationSettingsPage: async ({ page }, use) => use(new NotificationSettingsPage(page)),
+
+  // ---- workflow template feature (Simulate Workflow Template Version - TASK, /WorkflowTemplate/Edit/{id}) ----
+  workflowSimulationPage: async ({ page }, use) => use(new WorkflowSimulationPage(page)),
+
+  // ---- report feature (View & Edit Report - CORE Reporting, 62889, /Report/Edit/{id}) ----
+  reportEditPage: async ({ page }, use) => use(new ReportEditPage(page)),
+
+  // ---- report feature (Publish Report Version - CORE Reporting, 62909, /Report/Edit/{id}) ----
+  reportPublishPage: async ({ page }, use) => use(new ReportPublishPage(page)),
+
+  // ---- report feature (Execute Report - CORE Reporting, 62690, Run Report -> /Report/Run, exports, History) ----
+  reportExecutePage: async ({ page }, use) => use(new ReportExecutePage(page)),
+
+  // ---- User-Facing Message Presentation Standard (62727), observed on the Report pages ----
+  messagePresentationPage: async ({ page }, use) => use(new MessagePresentationPage(page)),
 });
 
 module.exports = { test, expect: base.expect };

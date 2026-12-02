@@ -86,6 +86,7 @@ const LABELS = {
   startGate: 'Start Gate', phaseGate: 'Project Phase Gate', versions: 'Versions', setup: 'Setup',
   workflow: 'Workflow', workItem: 'Work Item', workItems: 'Work Items',
   compatibleTemplate: 'Compatible Workflow Template', compatibleTemplates: 'Compatible Workflow Templates', defaultTemplate: 'Default Workflow Template', status: 'Status',
+  reportName: 'Report Name', reportKey: 'Report Key', keywords: 'Keywords', owner: 'Owner', reportType: 'Report Type', querySource: 'Query Source',
   question: 'Verification Question', reauth: 'Re-authentication', useParentBilling: 'Use Owner Billing Address', ownerAddress: 'Owner Billing Address',
 };
 
@@ -136,7 +137,7 @@ async function recordUpdated(testInfo, module, tc, before, after, record) {
     type: 'UpdatedRecord',
     description: JSON.stringify({
       module, testCaseNo: tc.id, testType: tc.type || 'Positive', updatedAt: new Date().toISOString(),
-      name: after.serviceItemName || after.serviceName || after.templateName || after.targetName || after.projectName || after.accountName || after.tradeName || after.legalName || [after.firstName, after.middleName, after.lastName].filter(Boolean).join(' '),
+      name: after.serviceItemName || after.serviceName || after.templateName || after.reportName || after.targetName || after.projectName || after.accountName || after.tradeName || after.legalName || [after.firstName, after.middleName, after.lastName].filter(Boolean).join(' '),
       changes, recordId: record.id, url: record.url,
     }),
   });
