@@ -34,6 +34,8 @@ const { WorkflowTemplateEditPage } = require('../pages/workflow/workflowTemplate
 const { WorkflowPublishPage } = require('../pages/workflow/workflowPublishPage');
 const { WorkItemsPage } = require('../pages/service/workItemsPage');
 const { ChangeServiceWorkflowPage } = require('../pages/service/changeServiceWorkflowPage');
+const { WorkItemReadinessPage } = require('../pages/service/workItemReadinessPage');
+const { CreateWorkItemPage } = require('../pages/service/createWorkItemPage');
 const { ConversationMessagePage } = require('../pages/conversation/conversationMessagePage');
 const { ConversationFollowPage } = require('../pages/conversation/conversationFollowPage');
 const { ConversationStarPage } = require('../pages/conversation/conversationStarPage');
@@ -142,6 +144,12 @@ const test = base.test.extend({
 
   // ---- Change Service Workflow (63073): single change, removal, bulk change ----
   changeServiceWorkflowPage: async ({ page }, use) => use(new ChangeServiceWorkflowPage(page)),
+
+  // ---- Calculate WorkItem Readiness Flags (63072): readiness icons on the Deliverable's Work Items tab ----
+  workItemReadinessPage: async ({ page }, use) => use(new WorkItemReadinessPage(page)),
+
+  // ---- Create Work Item (62493): "+ Work Item" drawer on the Deliverable, work item page History / Audit ----
+  createWorkItemPage: async ({ page }, use) => use(new CreateWorkItemPage(page)),
 
   // ---- conversation feature (Write Conversation Message - COMM) ----
   conversationMessagePage: async ({ page }, use) => use(new ConversationMessagePage(page)),
