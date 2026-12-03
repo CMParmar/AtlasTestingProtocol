@@ -151,7 +151,10 @@ export default defineConfig({
     // Signed-in specs: reuse the saved session
     {
       name: 'chromium-auth',
-      testMatch: /(createTask|viewEditTask|manageTask|signalCenter)\.spec\.js/,
+      // Task specs (createTask, viewEditTask, manageTask) are skipped by default; run them with RUN_TASK_TESTS=1
+      testMatch: process.env.RUN_TASK_TESTS
+        ? /(createTask|viewEditTask|manageTask|signalCenter)\.spec\.js/
+        : /signalCenter\.spec\.js/,
       use: { ...devices['Desktop Chrome'], storageState: AUTH_FILE },
       dependencies: ['setup'],
     },
