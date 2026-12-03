@@ -113,6 +113,18 @@ export default defineConfig({
     ['./reporters/serviceitem-reporter.js', { module: 'WorkItem Readiness', outputDir: `${modulesDir}/workitem-readiness`, filePrefix: 'Atlas_WorkItemReadiness',
       shortTitle: 'Calculate WorkItem Readiness Flags (63072)', useCase: '63072 Calculate WorkItem Readiness Flags (sandbox: Deliverable -> Work Items tab readiness icons; work item status; project phase)',
       records: { label: 'Records', columns: [['Name', 'Name', 50], ['Record Type', 'Record Type', 18], ['Details', 'Details', 90]] } }],
+    // View Lifecycle History (62594): same reporter, own dated workbook (records: project, Deliverable Type, Deliverables, work item; Updates sheet = every status / stage change made)
+    ['./reporters/serviceitem-reporter.js', { module: 'Lifecycle History', outputDir: `${modulesDir}/lifecycle-history`, filePrefix: 'Atlas_LifecycleHistory',
+      shortTitle: 'View Lifecycle History (62594)', useCase: '62594 View Lifecycle History (sandbox: History tab of /Project/Edit, /Service/Edit and /WorkItem/Edit)',
+      records: { label: 'Records', columns: [['Name', 'Name', 50], ['Record Type', 'Record Type', 18], ['Details', 'Details', 90]] } }],
+    // View & Add Conversation Followers (62593): same reporter, own dated workbook (records: project, followers added; Updates sheet = own follow state)
+    ['./reporters/serviceitem-reporter.js', { module: 'Conversation Followers', outputDir: `${modulesDir}/conversation-followers`, filePrefix: 'Atlas_ConversationFollowers',
+      shortTitle: 'View & Add Conversation Followers (62593)', useCase: '62593 View & Add Conversation Followers (sandbox: Project -> Signals -> follower count -> Signal Followers -> Add New Follower)',
+      records: { label: 'Records', columns: [['Name', 'Name', 44], ['Record Type', 'Record Type', 22], ['Details', 'Details', 100]] } }],
+    // Update Service.ServiceStage (62610): same reporter, own dated workbook (records: Deliverable Type, templates, Deliverables, work items; Updates sheet = every stage / status / work item change)
+    ['./reporters/serviceitem-reporter.js', { module: 'Update Service Stage', outputDir: `${modulesDir}/update-service-stage`, filePrefix: 'Atlas_UpdateServiceStage',
+      shortTitle: 'Update Service.ServiceStage (62610)', useCase: '62610 Update Service.ServiceStage Domain Use Case (sandbox: Deliverable Stage on /Service/Edit without a workflow; work item statuses of a workflow Deliverable; History tab Stage records)',
+      records: { label: 'Records', columns: [['Name', 'Name', 55], ['Record Type', 'Record Type', 18], ['Details', 'Details', 100]] } }],
     // Create Work Item (62493): same reporter, own dated workbook (records: Deliverable Type, project, Deliverables, work items; Updates sheet = Deliverable / project status changes)
     ['./reporters/serviceitem-reporter.js', { module: 'Create Work Item', outputDir: `${modulesDir}/create-work-item`, filePrefix: 'Atlas_CreateWorkItem',
       shortTitle: 'Create Work Item (62493)', useCase: '62493 Create Work Item (sandbox: Deliverable -> Work Items tab -> + Work Item drawer; /WorkItem/Edit/{id} History / Audit)',

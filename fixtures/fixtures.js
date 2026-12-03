@@ -44,6 +44,9 @@ const { CancelServicePage } = require('../pages/service/cancelServicePage');
 const { CompleteServicePage } = require('../pages/service/completeServicePage');
 const { ConversationMessagePage } = require('../pages/conversation/conversationMessagePage');
 const { ConversationFollowPage } = require('../pages/conversation/conversationFollowPage');
+const { ConversationFollowersPage } = require('../pages/conversation/conversationFollowersPage');
+const { LifecycleHistoryPage } = require('../pages/history/lifecycleHistoryPage');
+const { UpdateServiceStagePage } = require('../pages/service/updateServiceStagePage');
 const { ConversationStarPage } = require('../pages/conversation/conversationStarPage');
 const { NotifyUserPage } = require('../pages/notification/notifyUserPage');
 const { TimeClockEditPage } = require('../pages/timeclock/timeClockEditPage');
@@ -172,6 +175,15 @@ const test = base.test.extend({
 
   // ---- conversation feature (Follow & Unfollow a Conversation - COMM) ----
   conversationFollowPage: async ({ page }, use) => use(new ConversationFollowPage(page)),
+
+  // ---- conversation feature (View & Add Conversation Followers, 62593: "Signal Followers" view) ----
+  conversationFollowersPage: async ({ page }, use) => use(new ConversationFollowersPage(page)),
+
+  // ---- history feature (View Lifecycle History, 62594: History tab of Project / Deliverable / Work Item) ----
+  lifecycleHistoryPage: async ({ page }, use) => use(new LifecycleHistoryPage(page)),
+
+  // ---- service feature (Update Service.ServiceStage Domain Use Case, 62610: explicit / derived stage of a Deliverable) ----
+  updateServiceStagePage: async ({ page }, use) => use(new UpdateServiceStagePage(page)),
 
   // ---- conversation feature (Star & Unstar a Conversation - COMM) ----
   conversationStarPage: async ({ page }, use) => use(new ConversationStarPage(page)),

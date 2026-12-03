@@ -52,6 +52,9 @@ function installSafeClick(page) {
         }
         return this.dispatchEvent('click', undefined, { timeout: Math.max(1_000, total - (Date.now() - started)) });
       }
+      // The click itself was performed and only the wait for the navigation it started (a form POST + reload, slow on the
+      // sandbox) ran out: do not click again - that would submit the form a second time. Callers wait for the response.
+      if (/click action done/.test(String(e && e.message)) && /Timeout/.test(String(e && e.message))) return;
       const left = total - (Date.now() - started);
       if (total > 0 && left > 0 && /Timeout/.test(String(e && e.message))) return original.call(this, { ...options, timeout: left });
       throw e;
