@@ -57,6 +57,7 @@ const moduleReporters = hasReporter('module-reporter.js') ? [
   ['Update Setting', 'Settings', 'Update Setting Domain Use Case (63131)', 'save-setting', 'Atlas_SaveSetting'],
   ['Reminder Settings', 'Settings', 'View & Update Reminder Settings (63130)', 'reminder-settings', 'Atlas_ReminderSettings'],
   ['Workflow Simulation', 'Workflow Templates', 'Simulate Workflow Template Version (63102)', 'workflow-simulation', 'Atlas_WorkflowSimulation'],
+  ['Reset Password', 'Users', 'Reset Password via Email Token (62286)', 'reset-password', 'Atlas_ResetPassword'],
   ['Notify User', 'Conversations', 'Notify User (mention notification eligibility)', 'notify-user', 'Atlas_NotifyUser'],
 ].map(([module, entity, title, dir, filePrefix, records]) => ['./reporters/module-reporter.js', {
   module, entity, title, outputDir: `${modulesDir}/${dir}`, filePrefix, ...(records ? { records } : {}),

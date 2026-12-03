@@ -4,6 +4,7 @@
 const base = require('@playwright/test');
 const { installSafeClick } = require('../utils/safeClick');
 const { LoginPage } = require('../pages/login/loginPage');
+const { ResetPasswordPage } = require('../pages/login/resetPasswordPage');
 const { PersonPage } = require('../pages/person/personPage');
 const { PersonEditPage } = require('../pages/person/personEditPage');
 const { CompanyPage } = require('../pages/company/companyPage');
@@ -12,6 +13,7 @@ const { AccountPage } = require('../pages/account/accountPage');
 const { AccountEditPage } = require('../pages/account/accountEditPage');
 const { AdminResetPage } = require('../pages/adminReset/adminResetPage');
 const { CreateUserPage } = require('../pages/user/createUserPage');
+const { SetPasswordPage } = require('../pages/user/setPasswordPage');
 const { ProjectPage } = require('../pages/project/projectPage');
 const { ProjectEditPage } = require('../pages/project/projectEditPage');
 const { MessageSearchPage } = require('../pages/search/messageSearchPage');
@@ -49,6 +51,7 @@ const { LifecycleHistoryPage } = require('../pages/history/lifecycleHistoryPage'
 const { UpdateServiceStagePage } = require('../pages/service/updateServiceStagePage');
 const { ConversationStarPage } = require('../pages/conversation/conversationStarPage');
 const { NotifyUserPage } = require('../pages/notification/notifyUserPage');
+const { NotificationGovernancePage } = require('../pages/notification/notificationGovernancePage');
 const { TimeClockEditPage } = require('../pages/timeclock/timeClockEditPage');
 const { ProjectDashboardPage } = require('../pages/dashboard/projectDashboardPage');
 const { RecentlyViewedPage } = require('../pages/recentlyViewed/recentlyViewedPage');
@@ -86,6 +89,8 @@ const test = base.test.extend({
 
   // ---- login feature ----
   loginPage: async ({ page }, use) => use(new LoginPage(page)),
+  // ---- login feature (Reset Password via Email Token - AUTH, 62286, /Identity/Account/ResetPassword) ----
+  resetPasswordPage: async ({ page }, use) => use(new ResetPasswordPage(page)),
 
   // ---- person feature ----
   personPage: async ({ page }, use) => use(new PersonPage(page)),
@@ -190,6 +195,10 @@ const test = base.test.extend({
 
   // ---- notification feature (Notify User - COMM / Xselera) ----
   notifyUserPage: async ({ page }, use) => use(new NotifyUserPage(page)),
+  notificationGovernancePage: async ({ page }, use) => use(new NotificationGovernancePage(page)),
+
+  // ---- user feature (Set Password - AUTH, 62318, /Identity/Account/Manage/ChangePassword) ----
+  setPasswordPage: async ({ page }, use) => use(new SetPasswordPage(page)),
 
   // ---- time clock feature (View & Edit TimeClock - TASK, "Time Entry" in the UI) ----
   timeClockEditPage: async ({ page }, use) => use(new TimeClockEditPage(page)),
