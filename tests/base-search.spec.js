@@ -79,7 +79,7 @@ test.describe('Base Search Entity Records (62383)', () => {
     await p.clearStoredCriteria(ENTITY).catch(() => {});
   });
 
-  // ================= MF-1: load search context =================
+  // ================= MF-1: load search context ====================
 
   for (const [entityId, name] of Object.entries(ENTITIES)) {
     test(`${tcTitle(c.loadContext)} [${name}]`, tcDetails(c.loadContext, MODULE), async ({ baseSearchPage: p, page }, testInfo) => {
