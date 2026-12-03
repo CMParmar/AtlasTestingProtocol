@@ -179,7 +179,7 @@ test.describe('Execute Quick Search (62466)', () => {
     }
   });
 
-  // ================= MF-2.5: Direct Record Match =================
+  // ==================== MF-2.5: Direct Record Match =================
 
   test(tcTitle(c.pkOpensRecord), tcDetails(c.pkOpensRecord, MODULE), async ({ quickSearchPage: p, page }, testInfo) => {
     await applyAllureLabels(c.pkOpensRecord, MODULE);
