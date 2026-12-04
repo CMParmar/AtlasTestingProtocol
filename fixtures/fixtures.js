@@ -5,6 +5,7 @@ const base = require('@playwright/test');
 const { installSafeClick } = require('../utils/safeClick');
 const { LoginPage } = require('../pages/login/loginPage');
 const { ResetPasswordPage } = require('../pages/login/resetPasswordPage');
+const { TotpAuthenticationPage } = require('../pages/login/totpAuthenticationPage');
 const { PersonPage } = require('../pages/person/personPage');
 const { PersonEditPage } = require('../pages/person/personEditPage');
 const { CompanyPage } = require('../pages/company/companyPage');
@@ -12,7 +13,12 @@ const { CompanyEditPage } = require('../pages/company/companyEditPage');
 const { AccountPage } = require('../pages/account/accountPage');
 const { AccountEditPage } = require('../pages/account/accountEditPage');
 const { AdminResetPage } = require('../pages/adminReset/adminResetPage');
+const { FireScenarioPage } = require('../pages/scenario/fireScenarioPage');
+const { SessionValidationPage } = require('../pages/session/sessionValidationPage');
+const { SessionExpirationPage } = require('../pages/session/sessionExpirationPage');
+const { ManageAccessPage } = require('../pages/manageAccess/manageAccessPage');
 const { CreateUserPage } = require('../pages/user/createUserPage');
+const { UserListPage } = require('../pages/user/userListPage');
 const { SetPasswordPage } = require('../pages/user/setPasswordPage');
 const { ProjectPage } = require('../pages/project/projectPage');
 const { ProjectEditPage } = require('../pages/project/projectEditPage');
@@ -91,6 +97,20 @@ const test = base.test.extend({
   loginPage: async ({ page }, use) => use(new LoginPage(page)),
   // ---- login feature (Reset Password via Email Token - AUTH, 62286, /Identity/Account/ResetPassword) ----
   resetPasswordPage: async ({ page }, use) => use(new ResetPasswordPage(page)),
+  // ---- login feature (TOTP Authentication - AUTH, 62302, "Enter Verification Code" screen) ----
+  totpAuthenticationPage: async ({ page }, use) => use(new TotpAuthenticationPage(page)),
+
+  // ---- session feature (Validate Session - AUTH, 62319, redirect to Sign In)
+  sessionValidationPage: async ({ page }, use) => use(new SessionValidationPage(page)),
+
+  // ---- session feature (Session Expiration - AUTH, 62360, idle / lifetime warnings and termination)
+  sessionExpirationPage: async ({ page }, use) => use(new SessionExpirationPage(page)),
+
+  // ---- scenario feature (Fire Scenario - COMM, 62350, Access Denied / inline messages from Xselera)
+  fireScenarioPage: async ({ page }, use) => use(new FireScenarioPage(page)),
+
+  // ---- manage access feature (Manage User Access - 62316, /Person/ManageAccess/{id}) ----
+  manageAccessPage: async ({ page }, use) => use(new ManageAccessPage(page)),
 
   // ---- person feature ----
   personPage: async ({ page }, use) => use(new PersonPage(page)),
@@ -109,6 +129,9 @@ const test = base.test.extend({
 
   // ---- user feature (Grant Access / Create User, 62284) ----
   createUserPage: async ({ page }, use) => use(new CreateUserPage(page)),
+
+  // ---- user list feature (View and Manage Users, 62332, /Setting/UserList) ----
+  userListPage: async ({ page }, use) => use(new UserListPage(page)),
 
   // ---- project feature ----
   projectPage: async ({ page }, use) => use(new ProjectPage(page)),

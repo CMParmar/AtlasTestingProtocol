@@ -58,6 +58,11 @@ const moduleReporters = hasReporter('module-reporter.js') ? [
   ['Reminder Settings', 'Settings', 'View & Update Reminder Settings (63130)', 'reminder-settings', 'Atlas_ReminderSettings'],
   ['Workflow Simulation', 'Workflow Templates', 'Simulate Workflow Template Version (63102)', 'workflow-simulation', 'Atlas_WorkflowSimulation'],
   ['Reset Password', 'Users', 'Reset Password via Email Token (62286)', 'reset-password', 'Atlas_ResetPassword'],
+  ['TOTP Authentication', 'Users', 'TOTP Authentication (62302)', 'totp-authentication', 'Atlas_TotpAuthentication'],
+  ['Manage User Access', 'Users', 'Manage User Access (62316)', 'manage-user-access', 'Atlas_ManageUserAccess'],
+  ['Validate Session', 'Users', 'Validate Session (62319)', 'validate-session', 'Atlas_ValidateSession'],
+  ['Session Expiration', 'Users', 'Session Expiration (62360)', 'session-expiration', 'Atlas_SessionExpiration'],
+  ['View and Manage Users', 'Users', 'View and Manage Users (62332)', 'view-manage-users', 'Atlas_ViewManageUsers'],
   ['Notify User', 'Conversations', 'Notify User (mention notification eligibility)', 'notify-user', 'Atlas_NotifyUser'],
 ].map(([module, entity, title, dir, filePrefix, records]) => ['./reporters/module-reporter.js', {
   module, entity, title, outputDir: `${modulesDir}/${dir}`, filePrefix, ...(records ? { records } : {}),
