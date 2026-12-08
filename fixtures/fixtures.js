@@ -4,6 +4,8 @@
 const base = require('@playwright/test');
 const { installSafeClick } = require('../utils/safeClick');
 const { LoginPage } = require('../pages/login/loginPage');
+const { ResetPasswordPage } = require('../pages/login/resetPasswordPage');
+const { TotpAuthenticationPage } = require('../pages/login/totpAuthenticationPage');
 const { PersonPage } = require('../pages/person/personPage');
 const { PersonEditPage } = require('../pages/person/personEditPage');
 const { CompanyPage } = require('../pages/company/companyPage');
@@ -11,7 +13,13 @@ const { CompanyEditPage } = require('../pages/company/companyEditPage');
 const { AccountPage } = require('../pages/account/accountPage');
 const { AccountEditPage } = require('../pages/account/accountEditPage');
 const { AdminResetPage } = require('../pages/adminReset/adminResetPage');
+const { FireScenarioPage } = require('../pages/scenario/fireScenarioPage');
+const { SessionValidationPage } = require('../pages/session/sessionValidationPage');
+const { SessionExpirationPage } = require('../pages/session/sessionExpirationPage');
+const { ManageAccessPage } = require('../pages/manageAccess/manageAccessPage');
 const { CreateUserPage } = require('../pages/user/createUserPage');
+const { UserListPage } = require('../pages/user/userListPage');
+const { SetPasswordPage } = require('../pages/user/setPasswordPage');
 const { ProjectPage } = require('../pages/project/projectPage');
 const { ProjectEditPage } = require('../pages/project/projectEditPage');
 const { MessageSearchPage } = require('../pages/search/messageSearchPage');
@@ -32,12 +40,35 @@ const { ServiceItemEditPage } = require('../pages/service/serviceItemEditPage');
 const { WorkflowTemplatePage } = require('../pages/workflow/workflowTemplatePage');
 const { WorkflowTemplateEditPage } = require('../pages/workflow/workflowTemplateEditPage');
 const { WorkflowPublishPage } = require('../pages/workflow/workflowPublishPage');
+const { ReportEditPage } = require('../pages/report/reportEditPage');
+const { ReportCreatePage } = require('../pages/report/reportCreatePage');
+const { ReportPublishPage } = require('../pages/report/reportPublishPage');
+const { ReportExecutePage } = require('../pages/report/reportExecutePage');
+const { MessagePresentationPage } = require('../pages/messages/messagePresentationPage');
 const { WorkItemsPage } = require('../pages/service/workItemsPage');
+const { ChangeServiceWorkflowPage } = require('../pages/service/changeServiceWorkflowPage');
+const { WorkItemReadinessPage } = require('../pages/service/workItemReadinessPage');
+const { CreateWorkItemPage } = require('../pages/service/createWorkItemPage');
+const { CancelServicePage } = require('../pages/service/cancelServicePage');
+const { CompleteServicePage } = require('../pages/service/completeServicePage');
 const { WorkItemEditPage } = require('../pages/workItem/workItemEditPage');
 const { ConversationMessagePage } = require('../pages/conversation/conversationMessagePage');
 const { ConversationFollowPage } = require('../pages/conversation/conversationFollowPage');
+const { ConversationFollowersPage } = require('../pages/conversation/conversationFollowersPage');
+const { LifecycleHistoryPage } = require('../pages/history/lifecycleHistoryPage');
+const { UpdateServiceStagePage } = require('../pages/service/updateServiceStagePage');
 const { ConversationStarPage } = require('../pages/conversation/conversationStarPage');
+const { ConversationViewPage } = require('../pages/conversation/conversationViewPage');
 const { NotifyUserPage } = require('../pages/notification/notifyUserPage');
+const { NotificationGovernancePage } = require('../pages/notification/notificationGovernancePage');
+const { TimeClockEditPage } = require('../pages/timeclock/timeClockEditPage');
+const { ProjectDashboardPage } = require('../pages/dashboard/projectDashboardPage');
+const { RecentlyViewedPage } = require('../pages/recentlyViewed/recentlyViewedPage');
+const { NotificationSettingsPage } = require('../pages/setting/notificationSettingsPage');
+const { WorkflowSimulationPage } = require('../pages/workflowTemplate/workflowSimulationPage');
+const { BaseEntityRecordPage } = require('../pages/core/baseEntityRecordPage');
+const { AuditDataChangesPage } = require('../pages/audit/auditDataChangesPage');
+const { OverrideBusinessRulePage } = require('../pages/core/overrideBusinessRulePage');
 
 /** Page objects injected into every test. */
 const test = base.test.extend({
@@ -70,6 +101,22 @@ const test = base.test.extend({
 
   // ---- login feature ----
   loginPage: async ({ page }, use) => use(new LoginPage(page)),
+  // ---- login feature (Reset Password via Email Token - AUTH, 62286, /Identity/Account/ResetPassword) ----
+  resetPasswordPage: async ({ page }, use) => use(new ResetPasswordPage(page)),
+  // ---- login feature (TOTP Authentication - AUTH, 62302, "Enter Verification Code" screen) ----
+  totpAuthenticationPage: async ({ page }, use) => use(new TotpAuthenticationPage(page)),
+
+  // ---- session feature (Validate Session - AUTH, 62319, redirect to Sign In)
+  sessionValidationPage: async ({ page }, use) => use(new SessionValidationPage(page)),
+
+  // ---- session feature (Session Expiration - AUTH, 62360, idle / lifetime warnings and termination)
+  sessionExpirationPage: async ({ page }, use) => use(new SessionExpirationPage(page)),
+
+  // ---- scenario feature (Fire Scenario - COMM, 62350, Access Denied / inline messages from Xselera)
+  fireScenarioPage: async ({ page }, use) => use(new FireScenarioPage(page)),
+
+  // ---- manage access feature (Manage User Access - 62316, /Person/ManageAccess/{id}) ----
+  manageAccessPage: async ({ page }, use) => use(new ManageAccessPage(page)),
 
   // ---- person feature ----
   personPage: async ({ page }, use) => use(new PersonPage(page)),
@@ -88,6 +135,9 @@ const test = base.test.extend({
 
   // ---- user feature (Grant Access / Create User, 62284) ----
   createUserPage: async ({ page }, use) => use(new CreateUserPage(page)),
+
+  // ---- user list feature (View and Manage Users, 62332, /Setting/UserList) ----
+  userListPage: async ({ page }, use) => use(new UserListPage(page)),
 
   // ---- project feature ----
   projectPage: async ({ page }, use) => use(new ProjectPage(page)),
@@ -140,20 +190,72 @@ const test = base.test.extend({
   // ---- Deliverable work items / workflow materialization (63071) ----
   workItemsPage: async ({ page }, use) => use(new WorkItemsPage(page)),
 
-  // ---- View & Edit Work Item (62277): Work Item page /WorkItem/Edit/{id} + Deliverable work item drawer ----
-  workItemEditPage: async ({ page }, use) => use(new WorkItemEditPage(page)),
-
   // ---- conversation feature (Write Conversation Message - COMM) ----
   conversationMessagePage: async ({ page }, use) => use(new ConversationMessagePage(page)),
 
   // ---- conversation feature (Follow & Unfollow a Conversation - COMM) ----
   conversationFollowPage: async ({ page }, use) => use(new ConversationFollowPage(page)),
 
+  // ---- conversation feature (View & Add Conversation Followers, 62593: "Signal Followers" view) ----
+  conversationFollowersPage: async ({ page }, use) => use(new ConversationFollowersPage(page)),
+
+  // ---- history feature (View Lifecycle History, 62594: History tab of Project / Deliverable / Work Item) ----
+  lifecycleHistoryPage: async ({ page }, use) => use(new LifecycleHistoryPage(page)),
+
+  // ---- service feature (Update Service.ServiceStage Domain Use Case, 62610: explicit / derived stage of a Deliverable) ----
+  updateServiceStagePage: async ({ page }, use) => use(new UpdateServiceStagePage(page)),
+
   // ---- conversation feature (Star & Unstar a Conversation - COMM) ----
   conversationStarPage: async ({ page }, use) => use(new ConversationStarPage(page)),
 
+  // ---- conversation feature (View Conversation, 62361 - COMM) ----
+  conversationViewPage: async ({ page }, use) => use(new ConversationViewPage(page)),
+
   // ---- notification feature (Notify User - COMM / Xselera) ----
   notifyUserPage: async ({ page }, use) => use(new NotifyUserPage(page)),
+  notificationGovernancePage: async ({ page }, use) => use(new NotificationGovernancePage(page)),
+
+  // ---- user feature (Set Password - AUTH, 62318, /Identity/Account/Manage/ChangePassword) ----
+  setPasswordPage: async ({ page }, use) => use(new SetPasswordPage(page)),
+
+  // ---- time clock feature (View & Edit TimeClock - TASK, "Time Entry" in the UI) ----
+  timeClockEditPage: async ({ page }, use) => use(new TimeClockEditPage(page)),
+
+  // ---- dashboard feature (View Project Dashboard - SERV, Bold BI embed) ----
+  projectDashboardPage: async ({ page }, use) => use(new ProjectDashboardPage(page)),
+
+  // ---- core feature (View Recently Viewed Records - CORE, /RecentlyViewed) ----
+  recentlyViewedPage: async ({ page }, use) => use(new RecentlyViewedPage(page)),
+
+  // ---- settings feature (Update Setting / Save Setting - SETT, /Setting/NotificationSettings) ----
+  notificationSettingsPage: async ({ page }, use) => use(new NotificationSettingsPage(page)),
+
+  // ---- core feature (Base Add, View or Update Entity Record - CORE, 62382: Add / Edit mode, dirty tracking, audit, Recently Viewed) ----
+  baseEntityRecordPage: async ({ page }, use) => use(new BaseEntityRecordPage(page)),
+
+  // ---- core feature (Audit Data Changes - CORE, 62456: ActivityLog / AuditEntry shown in the record Audit tab) ----
+  auditDataChangesPage: async ({ page }, use) => use(new AuditDataChangesPage(page)),
+
+  // ---- core feature (Override Business Rule - CORE, 62529: override interrupt raised by an invoking use case) ----
+  overrideBusinessRulePage: async ({ page }, use) => use(new OverrideBusinessRulePage(page)),
+
+  // ---- workflow template feature (Simulate Workflow Template Version - TASK, /WorkflowTemplate/Edit/{id}) ----
+  workflowSimulationPage: async ({ page }, use) => use(new WorkflowSimulationPage(page)),
+
+  // ---- report feature (Create Query Report - CORE Reporting, 62557, /Report/Create) ----
+  reportCreatePage: async ({ page }, use) => use(new ReportCreatePage(page)),
+
+  // ---- report feature (View & Edit Report - CORE Reporting, 62889, /Report/Edit/{id}) ----
+  reportEditPage: async ({ page }, use) => use(new ReportEditPage(page)),
+
+  // ---- report feature (Publish Report Version - CORE Reporting, 62909, /Report/Edit/{id}) ----
+  reportPublishPage: async ({ page }, use) => use(new ReportPublishPage(page)),
+
+  // ---- report feature (Execute Report - CORE Reporting, 62690, Run Report -> /Report/Run, exports, History) ----
+  reportExecutePage: async ({ page }, use) => use(new ReportExecutePage(page)),
+
+  // ---- User-Facing Message Presentation Standard (62727), observed on the Report pages ----
+  messagePresentationPage: async ({ page }, use) => use(new MessagePresentationPage(page)),
 });
 
 module.exports = { test, expect: base.expect };

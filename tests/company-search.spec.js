@@ -215,6 +215,7 @@ test.describe('Company Search - Criteria Specification (62418)', () => {
     const res = await quickSearch(p, DATA.accountNumber);
     expectOk(res);
     await recordTestValues(testInfo, { search: DATA.accountNumber, Outcome: outcome(res) });
+    test.skip(!!res.openedById, `"${DATA.accountNumber}" is also a Company ID, so Quick Search opened /Company/Edit/${res.openedId} without searching - set SEARCH_COMPANY_ACCOUNT_NUMBER to a number that is not a Company ID`);
     expect(criteriaOf(res, 'accountNumber').map(x => x.operatorKey), 'Account Number: exact match only').toEqual(['equals']);
     expect(await returned(p, res, DATA.accountOwner), `"${DATA.accountOwner}" found by Account Number ${DATA.accountNumber}`).toBe(true);
   });
@@ -707,6 +708,7 @@ test.describe('Company Search - Criteria Specification (62418)', () => {
     const res = await quickSearch(p, DATA.accountNumber);
     expectOk(res);
     await recordTestValues(testInfo, { search: DATA.accountNumber, Outcome: outcome(res) });
+    test.skip(!!res.openedById, `"${DATA.accountNumber}" is also a Company ID, so Quick Search opened /Company/Edit/${res.openedId} without searching - set SEARCH_COMPANY_ACCOUNT_NUMBER to a number that is not a Company ID`);
     if (res.openedId) {
       observe(testInfo, 'Only one company matched, so the app opened the record directly (first by definition)');
       expect(await returned(p, res, DATA.accountOwner), 'the opened record is the Account owner').toBe(true);

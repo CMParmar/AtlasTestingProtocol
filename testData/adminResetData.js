@@ -19,11 +19,13 @@ const TEXT = {
   faceToFaceCheckbox: 'I met with the requester in person and verified their identity.',
   attestationCheckbox: 'I have verified the request using live verification and accept responsibility for executing this sensitive operation.',
   evidenceRequired: 'Verification details and the identity-confirmation question are required before proceeding.',
-  canceled: 'Account reset canceled. No verification or system changes were performed.',
+  canceled: 'Account Reset Cancelled',
+  canceledDetail: 'No verification or system changes were performed.',
   completed: 'Account reset complete. The user will receive a welcome message so they can reestablish their credentials.',
 };
 
-const CHANNELS = ['Face-to-face', 'Phone call', 'Zoom / Video', 'Text / SMS', 'Email', 'Other'];
+// labels and values as the app renders them (Step 1/5 radios); the app preselects Zoom / Video
+const CHANNELS = ['Face-to-Face', 'Zoom / Video', 'Phone Call', 'Text / SMS', 'Email', 'Other'];
 
 const evidence = {
   phone: { channelId: '+1 (202) 555-0164', question: 'Which city did you open your first Atlas account in?' },
@@ -72,7 +74,7 @@ const adminResetCases = {
     expected: 'Warning and checkbox shown; Continue disabled until ticked; then the real-time verification prompt with its own checkbox; then the evidence form.',
   })),
   phone: {
-    id: 'TC_ARU_008', severity: 'critical', channel: 'Phone call', evidence: evidence.phone,
+    id: 'TC_ARU_008', severity: 'critical', channel: 'Phone Call', evidence: evidence.phone,
     name: 'Phone call channel - live guidance and evidence template',
     description: 'Verify "Phone call" shows the live-verification guidance, then the evidence template with Date/Time pre-filled, Channel set and empty phone number and question fields (MF-3 B, MF-5).',
     condition: 'Admin re-authenticated and selected "Phone call".',
@@ -86,14 +88,14 @@ const adminResetCases = {
     expected: 'Guidance + checkbox; evidence form: Date/Time filled, Channel = Zoom / Video, Meeting ID and question empty and required.',
   },
   faceToFace: {
-    id: 'TC_ARU_010', severity: 'critical', channel: 'Face-to-face',
+    id: 'TC_ARU_010', severity: 'critical', channel: 'Face-to-Face',
     name: 'Face-to-face channel goes straight to attestation',
     description: 'Verify "Face-to-face" shows the in-person confirmation and, once ticked, skips the evidence form and goes to attestation (MF-3 C, MF-5, MF-6).',
     condition: 'Admin re-authenticated and selected "Face-to-face".',
     expected: `"${TEXT.faceToFacePrompt}" + checkbox; Continue leads directly to the attestation; no evidence form.`,
   },
   missingChannelId: {
-    id: 'TC_ARU_011', type: 'Negative', severity: 'critical', channel: 'Phone call',
+    id: 'TC_ARU_011', type: 'Negative', severity: 'critical', channel: 'Phone Call',
     name: 'Evidence without the phone number is rejected',
     description: 'Verify the reset cannot progress when the phone number is left empty in the evidence template (AF-2).',
     condition: 'Phone call channel; verification question entered, phone number empty.',
@@ -109,28 +111,28 @@ const adminResetCases = {
     evidence: { channelId: evidence.zoom.channelId, question: '' },
   },
   attestationGate: {
-    id: 'TC_ARU_013', type: 'Negative', severity: 'critical', channel: 'Face-to-face',
+    id: 'TC_ARU_013', type: 'Negative', severity: 'critical', channel: 'Face-to-Face',
     name: 'Reset controls stay disabled until the attestation is ticked',
     description: 'Verify the reset command is disabled until the attestation checkbox is ticked, and enabled after (MF-6 steps 1-2). The reset is NOT executed.',
     condition: 'Face-to-face channel confirmed; attestation shown.',
     expected: 'Reset disabled while unticked, enabled when ticked; the test then cancels.',
   },
   cancel: {
-    id: 'TC_ARU_014', type: 'Negative', severity: 'critical', channel: 'Phone call', evidence: evidence.phone,
+    id: 'TC_ARU_014', type: 'Negative', severity: 'critical', channel: 'Phone Call', evidence: evidence.phone,
     name: 'Cancel before attestation aborts the reset',
     description: 'Verify cancelling during verification aborts the reset without any change (AF-1).',
     condition: 'Admin is on the evidence form (Phone call) and clicks Cancel.',
     expected: `"${TEXT.canceled}" is shown and the user's account is unchanged.`,
   },
   executeFaceToFace: {
-    id: 'TC_ARU_015', severity: 'blocker', channel: 'Face-to-face', executes: true,
+    id: 'TC_ARU_015', severity: 'blocker', channel: 'Face-to-Face', executes: true,
     name: 'Execute the reset after face-to-face verification',
     description: 'Verify the full reset with face-to-face verification: credentials invalidated, completion message shown, old password no longer works (MF-6).',
     condition: 'RESET_ALLOW_EXECUTE=true; dedicated test user; Face-to-face channel; attestation ticked.',
     expected: `"${TEXT.completed}" is shown; when RESET_TARGET_PASSWORD is set, signing in with it is rejected.`,
   },
   executePhone: {
-    id: 'TC_ARU_016', severity: 'critical', channel: 'Phone call', evidence: evidence.phone, executes: true,
+    id: 'TC_ARU_016', severity: 'critical', channel: 'Phone Call', evidence: evidence.phone, executes: true,
     name: 'Execute the reset after phone verification with evidence',
     description: 'Verify the full reset with phone verification and complete evidence (Date/Time, Channel, phone number, question) (MF-5, MF-6).',
     condition: 'RESET_ALLOW_EXECUTE=true; dedicated test user; Phone call channel; evidence complete; attestation ticked.',
@@ -164,13 +166,12 @@ const adminResetCases = {
   },
   scenarioConfirm: {
     id: 'TC_ARU_020', severity: 'critical',
-    name: 'Scenario 2 - Reset Access, Confirm, Ok / Save',
-    description: 'Search the person "jack sparrow" (or open /Person/Edit/594), Actions -> Manage Access, click Reset Access on /Person/ManageAccess/594, click Confirm, then the button the next popup shows (Ok / Save).',
+    name: 'Scenario 2 - Reset Access, Confirm (Identity Check opens)',
+    description: 'Search the person "jack sparrow" (or open /Person/Edit/594), Actions -> Manage Access, click Reset Access on /Person/ManageAccess/594, click Confirm, after which the app opens the "Step 1/5 Identity Check" popup (no Ok / Save step exists). The test stops there; nothing is executed.',
     condition: 'Admin signed in; target person 594 has user access. Confirms the reset of the dedicated test user.',
-    expected: 'Reset Access opens the confirmation popup; Confirm leads to a popup whose Ok / Save button completes it without an error.',
+    expected: 'Reset Access opens the confirmation popup; Confirm leads to "Step 1/5 Identity Check - How did you receive this reset request?". No reset is executed.',
     answers: [
       { label: 'Confirm', name: /^Confirm$/i, accept: true },
-      { label: 'Ok / Save', name: /^(Ok|Save|Yes|Continue|Done|Close|Submit)$/i, accept: true },
     ],
   },
 };

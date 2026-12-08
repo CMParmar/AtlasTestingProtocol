@@ -14,7 +14,8 @@ class AdminResetPage extends BasePage {
   constructor(page) {
     super(page);
     this.actionsButton = page.locator('#actionsDropdown');
-    this.manageAccessAction = page.locator('.dropdown-menu.show').getByText(/^\s*Manage Access\s*$/i);
+    // the Person Actions menu entry is labelled "Access & Roles" (links to /Person/ManageAccess/{id})
+    this.manageAccessAction = page.locator('.dropdown-menu.show a[href*="/Person/ManageAccess/"]');
     this.searchScopeButton = page.getByRole('button', { name: 'Scope' });
     this.manageAccessHeading = page.locator('main').getByText(/^Manage Access:/).first();
     // popups after Reset Access: Bootstrap modal, SweetAlert / bootbox, ARIA dialog; main = a full-page step
@@ -23,43 +24,66 @@ class AdminResetPage extends BasePage {
     this.resetAccountAction = page.locator('main').getByRole('button', { name: /^Reset (Access|Account|User Account)$/i })
       .filter({ visible: true }).first();
     const visibleButton = name => page.getByRole('button', { name }).filter({ visible: true }).first();
-    // MF-1
+    // The reset is a Bootstrap modal wizard (Step n/5) opened from Manage Access -> Reset Access; ids captured from the live app.
+    this.modal = page.locator('.modal.show');
+    this.stepPill = this.modal.locator('.step-pill');
+    // MF-1 email confirmation: read-only email + Confirm / Cancel / Change Email
     this.confirmPrompt = page.getByText(TEXT.confirmPrompt).first();
-    this.confirmButton = visibleButton(/^Confirm$/);
-    this.changeEmailButton = visibleButton(/^Change Email$/);
-    // MF-1.5 re-authentication (62302): password or TOTP code
-    this.reauthPassword = page.locator('input[type="password"]').filter({ visible: true }).first();
-    this.reauthCode = page.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"], input[name*="Code" i]').filter({ visible: true }).first();
-    this.reauthSubmit = visibleButton(/^(Verify|Authenticate|Submit|Continue|Confirm|Sign in)$/);
-    this.reauthError = page.locator('.text-danger, .field-validation-error, .validation-summary-errors, .alert-danger')
-      .filter({ visible: true, hasText: /[A-Za-z]{3}/ }).first();
-    // MF-2 / MF-3 / MF-4
+    this.emailInput = page.locator('#txtEmail');
+    this.confirmButton = page.locator('#confirmResetAccessBtn');
+    this.cancelEmailButton = page.locator('#cancelResetAccessBtn');
+    this.changeEmailButton = page.locator('#changeEmailLink');
+    // MF-1.5 re-authentication (62302): the use case requires it; the app currently shows none (see reauthChallenge)
+    this.reauthPassword = page.locator('.modal.show input[type="password"]').first();
+    this.reauthCode = page.locator('.modal.show input[autocomplete="one-time-code"], .modal.show input[inputmode="numeric"]').first();
+    // MF-2 Step 1/5: "How did you receive this reset request?"
     this.channelQuestion = page.getByText(TEXT.channelQuestion).first();
-    this.continueButton = visibleButton(/^(Continue|Acknowledge and Continue|Confirm)$/);
-    this.cancelButton = visibleButton(/^Cancel$/);
-    // MF-5 evidence template
-    this.evidenceDateTime = page.getByLabel(/Verification Date\s*\/\s*Time/i).first();
-    this.evidenceChannel = page.getByLabel(/^Channel$/i).first();
-    this.evidenceChannelId = page.getByLabel(/phone number|Meeting ID/i).first();
-    this.evidenceQuestion = page.getByLabel(/What question did you ask/i).first();
-    // MF-6
-    this.attestation = this.checkbox(TEXT.attestationCheckbox);
-    this.resetButton = visibleButton(/^(Reset|Reset Account|Reset User Account|Execute Reset)$/);
+    this.channelOptions = page.locator('input[name="resetMethod"]');
+    this.channelConfirm = page.locator('#confirmIdentityCheckBtn');
+    // MF-3 A (Email / Text / Other): warning + gate
+    this.warningText = page.getByText(TEXT.socialEngineeringWarning).first();
+    this.warningContinue = page.locator('#confirmMF3ABtn');
+    // MF-3 B (Phone / Zoom): guidance + gate
+    this.liveGuidance = page.getByText(TEXT.liveGuidance).first();
+    this.liveContinue = page.locator('#confirmMF3BBtn');
+    // MF-3 C (Face-to-face): confirmation + gate
+    this.faceToFacePrompt = page.getByText(TEXT.faceToFacePrompt).first();
+    this.faceToFaceContinue = page.locator('#confirmMF3CBtn');
+    // MF-4 Step 3/5 (non-live channels): pick the live method + gate
+    this.liveVerificationPrompt = page.getByText(TEXT.liveVerificationPrompt).first();
+    this.liveVerificationConfirm = page.locator('#confirmMF4Btn');
+    // MF-5 Step 4/5: evidence entry
+    this.evidenceDate = page.locator('#mf5Date');
+    this.evidenceTime = page.locator('#mf5Time');
+    this.evidenceChannel = page.locator('#mf5Channel');
+    this.evidenceChannelId = page.locator('#mf5ChannelId');
+    this.evidenceQuestion = page.locator('#mf5VerificationQuestion');
+    this.evidenceConfirm = page.locator('#confirmMF5Btn');
+    this.evidenceError = page.locator('#mf5GeneralError .evidence-entry-validation-text');
+    // MF-6 Step 5/5: attestation + execution
+    this.attestation = page.locator('#mf6AcknowledgeCheckbox');
+    this.resetButton = page.locator('#confirmMF6Btn');
+    // completion / cancellation results
     this.completedMessage = page.getByText(TEXT.completed).first();
-    this.canceledMessage = page.getByText(TEXT.canceled).first();
-    this.evidenceRequiredMessage = page.getByText(TEXT.evidenceRequired).first();
+    this.canceledTitle = this.modal.locator('.cancel-modal-title');
+    this.canceledMessage = this.modal.locator('.cancel-modal-message');
+    this.canceledOk = this.modal.getByRole('button', { name: 'Ok', exact: true });
   }
 
-  /** A checkbox by (the start of) its label text. */
-  checkbox(text) {
-    return this.page.getByRole('checkbox', { name: text }).or(this.page.getByLabel(text)).first();
+  /** Footer Cancel of the current wizard step (every step has its own id: cancel*Btn). */
+  get cancelButton() {
+    return this.modal.locator('button[id^="cancel"]').first();
   }
 
-  /** A channel option (radio, button or labelled control). */
-  channel(name) {
-    return this.page.getByRole('radio', { name, exact: true })
-      .or(this.page.getByRole('button', { name, exact: true }))
-      .or(this.page.getByLabel(name, { exact: true })).first();
+  /** Ticks a custom checkbox / radio through its label (the native input is visually hidden). */
+  async tick(inputId) {
+    await this.page.locator(`label[for="${inputId}"]`).click();
+    await expect(this.page.locator(`#${inputId}`)).toBeChecked();
+  }
+
+  /** Radio of a request channel (value attribute of resetMethod*). */
+  channelRadio(name) {
+    return this.page.locator(`input[name="resetMethod"][value="${name}"]`);
   }
 
   /** Primary email on the target's Person page (/Person/Edit/{id}). */
@@ -179,65 +203,65 @@ class AdminResetPage extends BasePage {
     await expect(this.resetAccountAction).toBeEnabled();
   }
 
-  /** MF-1.5: answers re-authentication with a password or a TOTP code (generated from ADMIN_TOTP_SECRET). */
-  async reauthenticate({ password, code, totpSecret }) {
-    await expect(this.reauthPassword.or(this.reauthCode).first(), 'Re-authentication challenge (62302)').toBeVisible({ timeout: 30_000 });
-    if (await this.reauthPassword.isVisible()) {
-      await this.reauthPassword.fill(password);
-    } else {
-      const value = code || (totpSecret ? totp(totpSecret) : '');
-      if (!value) throw new Error('Re-authentication asks for a TOTP code: set ADMIN_TOTP_SECRET in .env');
-      await this.reauthCode.fill(value);
-    }
-    await this.reauthSubmit.click();
+  /** True when a re-authentication challenge (password / TOTP code) is shown within `timeout` ms. */
+  async reauthChallenge(timeout = 4_000) {
+    return this.reauthPassword.or(this.reauthCode).first().waitFor({ state: 'visible', timeout }).then(() => true, () => false);
   }
 
-  /** MF-1 + MF-1.5 with the admin's valid credentials; ends on the channel question (MF-2). */
-  async confirmAndReauthenticate(admin) {
+  /** MF-1 Confirm -> Step 1/5 (channel question). The app shows no re-authentication in between. */
+  async confirmEmail() {
     await this.confirmButton.click();
-    await this.reauthenticate(admin);
     await expect(this.channelQuestion, 'MF-2 channel question').toBeVisible({ timeout: 30_000 });
   }
 
-  /** Ticks a gate checkbox, asserting Continue is disabled before and enabled after. */
-  async passGate(checkboxText) {
-    const box = this.checkbox(checkboxText);
-    await expect(box, `Checkbox "${checkboxText}"`).toBeVisible();
-    await expect(this.continueButton, 'Continue disabled until the box is ticked').toBeDisabled();
-    await box.check();
-    await expect(this.continueButton).toBeEnabled();
-    await this.continueButton.click();
+  /** MF-2: picks a channel on Step 1/5 and confirms -> Step 2/5. */
+  async chooseChannel(name) {
+    await this.tick(await this.channelRadio(name).getAttribute('id'));
+    await this.channelConfirm.click();
+    await expect(this.stepPill).toHaveText('Step 2/5');
+  }
+
+  /** Ticks a gate checkbox, asserting the gate button is disabled before and enabled after, then continues. */
+  async passGate(checkboxId, button) {
+    await expect(button, 'Continue disabled until the box is ticked').toBeDisabled();
+    await this.tick(checkboxId);
+    await expect(button).toBeEnabled();
+    await button.click();
   }
 
   /** MF-3 + MF-4 for a channel; ends on the evidence form (phone / zoom / non-live) or the attestation (face-to-face). */
-  async verifyChannel(channel) {
-    await this.channel(channel).click();
+  async verifyChannel(channel, liveMethod = 'Phone Call') {
+    await this.chooseChannel(channel);
     if (['Email', 'Text / SMS', 'Other'].includes(channel)) {
-      await expect(this.page.getByText(TEXT.socialEngineeringWarning).first(), 'MF-3 A warning').toBeVisible();
-      await this.passGate(TEXT.warningCheckbox);
-      await expect(this.page.getByText(TEXT.liveVerificationPrompt).first(), 'MF-4 prompt').toBeVisible();
-      await this.passGate(TEXT.liveVerificationCheckbox);
-    } else if (channel === 'Face-to-face') {
-      await expect(this.page.getByText(TEXT.faceToFacePrompt).first(), 'MF-3 C prompt').toBeVisible();
-      await this.passGate(TEXT.faceToFaceCheckbox);
+      await expect(this.warningText, 'MF-3 A warning').toBeVisible();
+      await this.passGate('mf3aAcknowledgeCheckbox', this.warningContinue);
+      await expect(this.liveVerificationPrompt, 'MF-4 prompt').toBeVisible();
+      await this.page.locator(`label:has(input[name="mf4VerificationMethod"][value="${liveMethod}"])`).click();
+      await this.passGate('mf4AcknowledgeCheckbox', this.liveVerificationConfirm);
+    } else if (channel === 'Face-to-Face') {
+      await expect(this.faceToFacePrompt, 'MF-3 C prompt').toBeVisible();
+      await this.passGate('mf3cAcknowledgeCheckbox', this.faceToFaceContinue);
     } else {
-      await expect(this.page.getByText(TEXT.liveGuidance).first(), 'MF-3 B guidance').toBeVisible();
-      await this.passGate(TEXT.liveCheckbox);
+      await expect(this.liveGuidance, 'MF-3 B guidance').toBeVisible();
+      await this.passGate('mf3bAcknowledgeCheckbox', this.liveContinue);
     }
   }
 
-  /** MF-5: fills the evidence template ('' leaves a field empty) and clicks Continue. */
+  /** MF-5: fills the evidence template ('' leaves a field empty) and clicks Confirm. */
   async fillEvidence({ channelId, question }) {
     await expect(this.evidenceQuestion, 'MF-5 evidence template').toBeVisible();
     await this.evidenceChannelId.fill(channelId);
     await this.evidenceQuestion.fill(question);
-    if (await this.continueButton.isEnabled()) await this.continueButton.click();
+    await this.evidenceConfirm.click();
   }
 
-  /** AF-1: Cancel, then "Account reset canceled..." */
+  /** AF-1: Cancel on the current step, then "Account Reset Cancelled ..." and Ok. */
   async cancel() {
     await this.cancelButton.click();
-    await expect(this.canceledMessage, 'AF-1 cancel message').toBeVisible();
+    await expect(this.canceledTitle, 'AF-1 cancel title').toBeVisible();
+    await expect(this.canceledMessage, 'AF-1 cancel message').toContainText('No verification or system changes were performed.');
+    await this.canceledOk.click();
+    await expect(this.modal).toHaveCount(0);
   }
 }
 
