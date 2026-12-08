@@ -49,6 +49,7 @@ const moduleReporters = hasReporter('module-reporter.js') ? [
   ['Conversation Follow', 'Conversations', 'Follow & Unfollow a Conversation', 'conversation-follow', 'Atlas_ConversationFollow'],
   ['Conversation Star', 'Conversations', 'Star & Unstar a Conversation', 'conversation-star', 'Atlas_ConversationStar'],
   ['Notify User', 'Conversations', 'Notify User (mention notification eligibility)', 'notify-user', 'Atlas_NotifyUser'],
+  ['Work Item', 'Work Items', 'View & Edit Work Item (62277)', 'view-edit-work-item', 'Atlas_ViewEditWorkItem'],
 ].map(([module, entity, title, dir, filePrefix, records]) => ['./reporters/module-reporter.js', {
   module, entity, title, outputDir: `${modulesDir}/${dir}`, filePrefix, ...(records ? { records } : {}),
 }]) : [];
