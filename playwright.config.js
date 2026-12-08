@@ -51,6 +51,7 @@ const moduleReporters = hasReporter('module-reporter.js') ? [
   ['Conversation Edit', 'Conversations', 'Edit Conversation Message (62154)', 'conversation-edit', 'Atlas_ConversationEdit'],
   ['Conversation Follow', 'Conversations', 'Follow & Unfollow a Conversation', 'conversation-follow', 'Atlas_ConversationFollow'],
   ['Conversation Star', 'Conversations', 'Star & Unstar a Conversation', 'conversation-star', 'Atlas_ConversationStar'],
+  ['Conversation View', 'Conversations', 'View Conversation (62361)', 'conversation-view', 'Atlas_ConversationView'],
   ['Time Clock Edit', 'Time Clock', 'View & Edit TimeClock (62437)', 'timeclock-edit', 'Atlas_TimeClockEdit'],
   ['Project Dashboard', 'Projects', 'View Project Dashboard (62438)', 'project-dashboard', 'Atlas_ProjectDashboard'],
   ['Recently Viewed', 'Recently Viewed', 'View Recently Viewed Records (62469)', 'recently-viewed', 'Atlas_RecentlyViewed'],
@@ -63,6 +64,10 @@ const moduleReporters = hasReporter('module-reporter.js') ? [
   ['Validate Session', 'Users', 'Validate Session (62319)', 'validate-session', 'Atlas_ValidateSession'],
   ['Session Expiration', 'Users', 'Session Expiration (62360)', 'session-expiration', 'Atlas_SessionExpiration'],
   ['View and Manage Users', 'Users', 'View and Manage Users (62332)', 'view-manage-users', 'Atlas_ViewManageUsers'],
+  ['Base Entity Record', 'Records', 'Base Add, View or Update Entity Record (62382)', 'base-entity-record', 'Atlas_BaseEntityRecord'],
+  ['Audit Data Changes', 'Records', 'Audit Data Changes (62456)', 'audit-data-changes', 'Atlas_AuditDataChanges'],
+  ['Override Business Rule', 'Records', 'Override Business Rule (62529)', 'override-business-rule', 'Atlas_OverrideBusinessRule'],
+  ['Create Query Report', 'Reports', 'Create Query Report (62557)', 'report-create', 'Atlas_ReportCreate', 'created'],
   ['Notify User', 'Conversations', 'Notify User (mention notification eligibility)', 'notify-user', 'Atlas_NotifyUser'],
 ].map(([module, entity, title, dir, filePrefix, records]) => ['./reporters/module-reporter.js', {
   module, entity, title, outputDir: `${modulesDir}/${dir}`, filePrefix, ...(records ? { records } : {}),

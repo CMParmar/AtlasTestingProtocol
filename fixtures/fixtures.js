@@ -41,6 +41,7 @@ const { WorkflowTemplatePage } = require('../pages/workflow/workflowTemplatePage
 const { WorkflowTemplateEditPage } = require('../pages/workflow/workflowTemplateEditPage');
 const { WorkflowPublishPage } = require('../pages/workflow/workflowPublishPage');
 const { ReportEditPage } = require('../pages/report/reportEditPage');
+const { ReportCreatePage } = require('../pages/report/reportCreatePage');
 const { ReportPublishPage } = require('../pages/report/reportPublishPage');
 const { ReportExecutePage } = require('../pages/report/reportExecutePage');
 const { MessagePresentationPage } = require('../pages/messages/messagePresentationPage');
@@ -56,6 +57,7 @@ const { ConversationFollowersPage } = require('../pages/conversation/conversatio
 const { LifecycleHistoryPage } = require('../pages/history/lifecycleHistoryPage');
 const { UpdateServiceStagePage } = require('../pages/service/updateServiceStagePage');
 const { ConversationStarPage } = require('../pages/conversation/conversationStarPage');
+const { ConversationViewPage } = require('../pages/conversation/conversationViewPage');
 const { NotifyUserPage } = require('../pages/notification/notifyUserPage');
 const { NotificationGovernancePage } = require('../pages/notification/notificationGovernancePage');
 const { TimeClockEditPage } = require('../pages/timeclock/timeClockEditPage');
@@ -63,6 +65,9 @@ const { ProjectDashboardPage } = require('../pages/dashboard/projectDashboardPag
 const { RecentlyViewedPage } = require('../pages/recentlyViewed/recentlyViewedPage');
 const { NotificationSettingsPage } = require('../pages/setting/notificationSettingsPage');
 const { WorkflowSimulationPage } = require('../pages/workflowTemplate/workflowSimulationPage');
+const { BaseEntityRecordPage } = require('../pages/core/baseEntityRecordPage');
+const { AuditDataChangesPage } = require('../pages/audit/auditDataChangesPage');
+const { OverrideBusinessRulePage } = require('../pages/core/overrideBusinessRulePage');
 
 /** Page objects injected into every test. */
 const test = base.test.extend({
@@ -216,6 +221,9 @@ const test = base.test.extend({
   // ---- conversation feature (Star & Unstar a Conversation - COMM) ----
   conversationStarPage: async ({ page }, use) => use(new ConversationStarPage(page)),
 
+  // ---- conversation feature (View Conversation, 62361 - COMM) ----
+  conversationViewPage: async ({ page }, use) => use(new ConversationViewPage(page)),
+
   // ---- notification feature (Notify User - COMM / Xselera) ----
   notifyUserPage: async ({ page }, use) => use(new NotifyUserPage(page)),
   notificationGovernancePage: async ({ page }, use) => use(new NotificationGovernancePage(page)),
@@ -235,8 +243,20 @@ const test = base.test.extend({
   // ---- settings feature (Update Setting / Save Setting - SETT, /Setting/NotificationSettings) ----
   notificationSettingsPage: async ({ page }, use) => use(new NotificationSettingsPage(page)),
 
+  // ---- core feature (Base Add, View or Update Entity Record - CORE, 62382: Add / Edit mode, dirty tracking, audit, Recently Viewed) ----
+  baseEntityRecordPage: async ({ page }, use) => use(new BaseEntityRecordPage(page)),
+
+  // ---- core feature (Audit Data Changes - CORE, 62456: ActivityLog / AuditEntry shown in the record Audit tab) ----
+  auditDataChangesPage: async ({ page }, use) => use(new AuditDataChangesPage(page)),
+
+  // ---- core feature (Override Business Rule - CORE, 62529: override interrupt raised by an invoking use case) ----
+  overrideBusinessRulePage: async ({ page }, use) => use(new OverrideBusinessRulePage(page)),
+
   // ---- workflow template feature (Simulate Workflow Template Version - TASK, /WorkflowTemplate/Edit/{id}) ----
   workflowSimulationPage: async ({ page }, use) => use(new WorkflowSimulationPage(page)),
+
+  // ---- report feature (Create Query Report - CORE Reporting, 62557, /Report/Create) ----
+  reportCreatePage: async ({ page }, use) => use(new ReportCreatePage(page)),
 
   // ---- report feature (View & Edit Report - CORE Reporting, 62889, /Report/Edit/{id}) ----
   reportEditPage: async ({ page }, use) => use(new ReportEditPage(page)),
