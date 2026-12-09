@@ -61,6 +61,8 @@ const { ConversationViewPage } = require('../pages/conversation/conversationView
 const { NotifyUserPage } = require('../pages/notification/notifyUserPage');
 const { NotificationGovernancePage } = require('../pages/notification/notificationGovernancePage');
 const { TimeClockEditPage } = require('../pages/timeclock/timeClockEditPage');
+const { ClockInPage } = require('../pages/timeclock/clockInPage');
+const { ClockOutPage } = require('../pages/timeclock/clockOutPage');
 const { ProjectDashboardPage } = require('../pages/dashboard/projectDashboardPage');
 const { RecentlyViewedPage } = require('../pages/recentlyViewed/recentlyViewedPage');
 const { NotificationSettingsPage } = require('../pages/setting/notificationSettingsPage');
@@ -68,6 +70,8 @@ const { WorkflowSimulationPage } = require('../pages/workflowTemplate/workflowSi
 const { BaseEntityRecordPage } = require('../pages/core/baseEntityRecordPage');
 const { AuditDataChangesPage } = require('../pages/audit/auditDataChangesPage');
 const { OverrideBusinessRulePage } = require('../pages/core/overrideBusinessRulePage');
+const { ResolveDefaultRecordPage } = require('../pages/core/resolveDefaultRecordPage');
+const { ProcessUnhandledExceptionPage } = require('../pages/core/processUnhandledExceptionPage');
 
 /** Page objects injected into every test. */
 const test = base.test.extend({
@@ -234,6 +238,12 @@ const test = base.test.extend({
   // ---- time clock feature (View & Edit TimeClock - TASK, "Time Entry" in the UI) ----
   timeClockEditPage: async ({ page }, use) => use(new TimeClockEditPage(page)),
 
+  // ---- time clock feature (Clock In - TASK, 62509: Work Item / Project clock in, blocked warning dialog) ----
+  clockInPage: async ({ page }, use) => use(new ClockInPage(page)),
+
+  // ---- time clock feature (Clock Out - TASK, 62510: Clock Out drawer, time entry validation, Work Item completion) ----
+  clockOutPage: async ({ page }, use) => use(new ClockOutPage(page)),
+
   // ---- dashboard feature (View Project Dashboard - SERV, Bold BI embed) ----
   projectDashboardPage: async ({ page }, use) => use(new ProjectDashboardPage(page)),
 
@@ -251,6 +261,12 @@ const test = base.test.extend({
 
   // ---- core feature (Override Business Rule - CORE, 62529: override interrupt raised by an invoking use case) ----
   overrideBusinessRulePage: async ({ page }, use) => use(new OverrideBusinessRulePage(page)),
+
+  // ---- core feature (Resolve Effective Default Record - SETT, 62203: defaults pre-selected on forms; no screen of its own) ----
+  resolveDefaultRecordPage: async ({ page }, use) => use(new ResolveDefaultRecordPage(page)),
+
+  // ---- core feature (Process Unhandled Exception - CORE, 62396: no screen of its own; Sign In shown with reason=UnhandledException) ----
+  processUnhandledExceptionPage: async ({ page }, use) => use(new ProcessUnhandledExceptionPage(page)),
 
   // ---- workflow template feature (Simulate Workflow Template Version - TASK, /WorkflowTemplate/Edit/{id}) ----
   workflowSimulationPage: async ({ page }, use) => use(new WorkflowSimulationPage(page)),

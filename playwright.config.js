@@ -52,6 +52,8 @@ const moduleReporters = hasReporter('module-reporter.js') ? [
   ['Conversation Follow', 'Conversations', 'Follow & Unfollow a Conversation', 'conversation-follow', 'Atlas_ConversationFollow'],
   ['Conversation Star', 'Conversations', 'Star & Unstar a Conversation', 'conversation-star', 'Atlas_ConversationStar'],
   ['Conversation View', 'Conversations', 'View Conversation (62361)', 'conversation-view', 'Atlas_ConversationView'],
+  ['Clock In', 'Time Clock', 'Clock In (62509)', 'clock-in', 'Atlas_ClockIn'],
+  ['Clock Out', 'Time Clock', 'Clock Out (62510)', 'clock-out', 'Atlas_ClockOut'],
   ['Time Clock Edit', 'Time Clock', 'View & Edit TimeClock (62437)', 'timeclock-edit', 'Atlas_TimeClockEdit'],
   ['Project Dashboard', 'Projects', 'View Project Dashboard (62438)', 'project-dashboard', 'Atlas_ProjectDashboard'],
   ['Recently Viewed', 'Recently Viewed', 'View Recently Viewed Records (62469)', 'recently-viewed', 'Atlas_RecentlyViewed'],
@@ -67,6 +69,8 @@ const moduleReporters = hasReporter('module-reporter.js') ? [
   ['Base Entity Record', 'Records', 'Base Add, View or Update Entity Record (62382)', 'base-entity-record', 'Atlas_BaseEntityRecord'],
   ['Audit Data Changes', 'Records', 'Audit Data Changes (62456)', 'audit-data-changes', 'Atlas_AuditDataChanges'],
   ['Override Business Rule', 'Records', 'Override Business Rule (62529)', 'override-business-rule', 'Atlas_OverrideBusinessRule'],
+  ['Resolve Default Record', 'Settings', 'Resolve Effective Default Record (62203)', 'resolve-default-record', 'Atlas_ResolveDefaultRecord'],
+  ['Process Unhandled Exception', 'Records', 'Process Unhandled Exception (62396)', 'process-unhandled-exception', 'Atlas_ProcessUnhandledException'],
   ['Create Query Report', 'Reports', 'Create Query Report (62557)', 'report-create', 'Atlas_ReportCreate', 'created'],
   ['Notify User', 'Conversations', 'Notify User (mention notification eligibility)', 'notify-user', 'Atlas_NotifyUser'],
 ].map(([module, entity, title, dir, filePrefix, records]) => ['./reporters/module-reporter.js', {
