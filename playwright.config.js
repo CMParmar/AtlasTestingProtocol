@@ -73,6 +73,7 @@ const moduleReporters = hasReporter('module-reporter.js') ? [
   ['Process Unhandled Exception', 'Records', 'Process Unhandled Exception (62396)', 'process-unhandled-exception', 'Atlas_ProcessUnhandledException'],
   ['Create Query Report', 'Reports', 'Create Query Report (62557)', 'report-create', 'Atlas_ReportCreate', 'created'],
   ['Notify User', 'Conversations', 'Notify User (mention notification eligibility)', 'notify-user', 'Atlas_NotifyUser'],
+  ['Work Item', 'Work Items', 'View & Edit Work Item (62277)', 'view-edit-work-item', 'Atlas_ViewEditWorkItem'],
 ].map(([module, entity, title, dir, filePrefix, records]) => ['./reporters/module-reporter.js', {
   module, entity, title, outputDir: `${modulesDir}/${dir}`, filePrefix, ...(records ? { records } : {}),
 }]) : [];

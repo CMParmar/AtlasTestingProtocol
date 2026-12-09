@@ -51,6 +51,7 @@ const { WorkItemReadinessPage } = require('../pages/service/workItemReadinessPag
 const { CreateWorkItemPage } = require('../pages/service/createWorkItemPage');
 const { CancelServicePage } = require('../pages/service/cancelServicePage');
 const { CompleteServicePage } = require('../pages/service/completeServicePage');
+const { WorkItemEditPage } = require('../pages/workItem/workItemEditPage');
 const { ConversationMessagePage } = require('../pages/conversation/conversationMessagePage');
 const { ConversationFollowPage } = require('../pages/conversation/conversationFollowPage');
 const { ConversationFollowersPage } = require('../pages/conversation/conversationFollowersPage');
@@ -192,20 +193,6 @@ const test = base.test.extend({
 
   // ---- Deliverable work items / workflow materialization (63071) ----
   workItemsPage: async ({ page }, use) => use(new WorkItemsPage(page)),
-
-  // ---- Change Service Workflow (63073): single change, removal, bulk change ----
-  changeServiceWorkflowPage: async ({ page }, use) => use(new ChangeServiceWorkflowPage(page)),
-
-  // ---- Calculate WorkItem Readiness Flags (63072): readiness icons on the Deliverable's Work Items tab ----
-  workItemReadinessPage: async ({ page }, use) => use(new WorkItemReadinessPage(page)),
-
-  // ---- Create Work Item (62493): "+ Work Item" drawer on the Deliverable, work item page History / Audit ----
-  createWorkItemPage: async ({ page }, use) => use(new CreateWorkItemPage(page)),
-  // ---- service feature (Cancel Service, 62476 - "Deliverable" in the UI) ----
-  cancelServicePage: async ({ page }, use) => use(new CancelServicePage(page)),
-
-  // ---- service feature (Complete Service, 62477 - "Deliverable" in the UI) ----
-  completeServicePage: async ({ page }, use) => use(new CompleteServicePage(page)),
 
   // ---- conversation feature (Write Conversation Message - COMM) ----
   conversationMessagePage: async ({ page }, use) => use(new ConversationMessagePage(page)),
