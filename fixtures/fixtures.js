@@ -193,6 +193,12 @@ const test = base.test.extend({
 
   // ---- Deliverable work items / workflow materialization (63071) ----
   workItemsPage: async ({ page }, use) => use(new WorkItemsPage(page)),
+  changeServiceWorkflowPage: async ({ page }, use) => use(new ChangeServiceWorkflowPage(page)),
+  workItemReadinessPage: async ({ page }, use) => use(new WorkItemReadinessPage(page)),
+  createWorkItemPage: async ({ page }, use) => use(new CreateWorkItemPage(page)),
+  cancelServicePage: async ({ page }, use) => use(new CancelServicePage(page)),
+  completeServicePage: async ({ page }, use) => use(new CompleteServicePage(page)),
+  workItemEditPage: async ({ page }, use) => use(new WorkItemEditPage(page)),
 
   // ---- conversation feature (Write Conversation Message - COMM) ----
   conversationMessagePage: async ({ page }, use) => use(new ConversationMessagePage(page)),
