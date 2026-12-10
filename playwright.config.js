@@ -207,7 +207,10 @@ export default defineConfig({
     // Reuse the saved session; no retries: a retried "create" test would add a second record.
     {
       name: 'functional',
-      testIgnore: [/signIn\.spec\.js/, /createTask\.spec\.js/, /viewEditTask\.spec\.js/, /manageTask\.spec\.js/, /signalCenter\.spec\.js/, /auth\.setup\.js/, /login\.spec\.js/],
+      // Send-email specs are skipped by default; run them with RUN_EMAIL_TESTS=1:
+      //   reset-password (reset e-mail), createuser (activation e-mail), admin-reset (welcome e-mail after reset)
+      testIgnore: [/signIn\.spec\.js/, /createTask\.spec\.js/, /viewEditTask\.spec\.js/, /manageTask\.spec\.js/, /signalCenter\.spec\.js/, /auth\.setup\.js/, /login\.spec\.js/,
+        ...(process.env.RUN_EMAIL_TESTS ? [] : [/reset-password\.spec\.js/, /createuser\.spec\.js/, /admin-reset\.spec\.js/])],
       retries: 0,
       dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, storageState: AUTH_FILE },

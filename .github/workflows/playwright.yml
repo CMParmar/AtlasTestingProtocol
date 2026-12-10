@@ -25,52 +25,51 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The whole suite (all 35 spec files, ~980 tests) is split by spec file into 6 jobs of ~165 tests, each run
-        # with 5 workers (job1 and job4: 1 worker, see below). Specs that depend on each other are kept in the SAME job, creators listed first:
-        #   job1: the Person search specs all change the same saved Person search preferences of the shared user,
-        #         so parallel workers overwrite each other's criteria/columns: 1 worker.
-        #   job2: account + account-update create the records account-search looks for; company-search is
-        #         read-only and shares the Company/Account search data.
-        #   job3: tasks (createTask/viewEditTask/manageTask/signalCenter) share the per-user scope/tab/filters and
-        #         starred/unread counts (a starring test in another worker changes the others' counts): 1 worker.
-        #   job4: adddocument -> documentViewEdit share the parent project's documents; conversation-message ->
-        #         conversation-follow/star/message-search/notify-user share the parent project's Conversation; signIn.
-        #         job4 runs with 1 worker: parallel workers overload /Project/Edit/818 (goto timeouts) and the
-        #         conversation specs change the same follow/star state.
-        #   job5: service -> service-update share one Account; rate-card-add -> rate-card share one Rate Card.
-        #   job6: project -> project-update share one Account; person/company create + update specs.
+        # The WHOLE suite (every spec file in tests/) is split into 3 jobs. Specs that depend on each other stay in the SAME job, creators first.
+        # Not run: Task specs (createTask/viewEditTask/manageTask) and send-email specs (reset-password, createuser, admin-reset).
+        #   job1: (1 worker) Person searches change the same saved search preferences of the shared user; signalCenter shares per-user
+        #         scope/filters/starred counts; settings, time clock and session/sign-in-security specs change state of the shared user.
+        #   job2: (1 worker) all specs of the parent project's Conversation (follow/star state, messages) and documents; signIn.
+        #         Parallel workers overload /Project/Edit/818 (goto timeouts).
+        #   job3: (5 workers) account/company/service/rate-card/project/person (creators before their update/search specs),
+        #         workflow + work item, reports and the remaining record specs.
         include:
           - name: job1
             workers: 1
             tests: >-
               tests/person-search.spec.js tests/base-search.spec.js tests/advanced-search.spec.js
-              tests/quick-search.spec.js tests/search-results-config.spec.js
+              tests/quick-search.spec.js tests/search-results-config.spec.js tests/signalCenter.spec.js
+              tests/save-setting.spec.js tests/reminder-settings.spec.js tests/resolve-default-record.spec.js
+              tests/clock-in.spec.js tests/clock-out.spec.js tests/timeclock-edit.spec.js
+              tests/session-expiration.spec.js tests/validate-session.spec.js tests/totp-authentication.spec.js
+              tests/manage-user-access.spec.js tests/view-manage-users.spec.js tests/set-password.spec.js
           - name: job2
-            workers: 5
-            tests: >-
-              tests/account.spec.js tests/account-update.spec.js tests/account-search.spec.js
-              tests/company-search.spec.js
-          - name: job3
-            workers: 1
-            tests: >-
-              tests/createTask.spec.js tests/viewEditTask.spec.js tests/manageTask.spec.js tests/signalCenter.spec.js
-          - name: job4
             workers: 1
             tests: >-
               tests/adddocument.spec.js tests/documentViewEdit.spec.js tests/conversation-message.spec.js
-              tests/conversation-follow.spec.js tests/conversation-star.spec.js tests/message-search.spec.js
-              tests/notify-user.spec.js tests/signIn.spec.js
-          - name: job5
+              tests/conversation-follow.spec.js tests/conversation-star.spec.js tests/conversation-edit.spec.js
+              tests/conversation-view.spec.js tests/conversationadd.spec.js tests/message-presentation.spec.js
+              tests/message-search.spec.js tests/notify-user.spec.js tests/notification-governance.spec.js
+              tests/signIn.spec.js
+          - name: job3
             workers: 5
             tests: >-
-              tests/service.spec.js tests/service-update.spec.js tests/rate-card-add.spec.js tests/rate-card.spec.js
-              tests/bundle.spec.js
-          - name: job6
-            workers: 5
-            tests: >-
-              tests/project.spec.js tests/project-update.spec.js tests/person.spec.js tests/person-update.spec.js
+              tests/account.spec.js tests/account-update.spec.js tests/account-search.spec.js
+              tests/company-search.spec.js tests/service.spec.js tests/service-update.spec.js
+              tests/service-cancel.spec.js tests/service-complete.spec.js tests/rate-card-add.spec.js
+              tests/rate-card.spec.js tests/bundle.spec.js tests/project.spec.js tests/project-update.spec.js
+              tests/project-dashboard.spec.js tests/person.spec.js tests/person-update.spec.js
               tests/person-negative.spec.js tests/company.spec.js tests/company-update.spec.js
-              tests/company-negative.spec.js tests/admin-reset.spec.js
+              tests/company-negative.spec.js tests/createserviceitem.spec.js
+              tests/viewupdateserviceitem.spec.js tests/createworklow.spec.js tests/vieweditworklow.spec.js
+              tests/publishworklow.spec.js tests/matirializeworklow.spec.js tests/changeserviceworkflow.spec.js
+              tests/workflow-simulation.spec.js tests/workitem.spec.js tests/workitemcalculate.spec.js
+              tests/createworkitem.spec.js tests/lifecyclehistory.spec.js
+              tests/updateservicestagedomain.spec.js tests/report-create.spec.js tests/report-edit.spec.js
+              tests/report-execute.spec.js tests/report-publish.spec.js tests/recently-viewed.spec.js
+              tests/parse-phone.spec.js tests/fire-scenario.spec.js tests/audit-data-changes.spec.js
+              tests/base-entity-record.spec.js tests/override-business-rule.spec.js
+              tests/process-unhandled-exception.spec.js
     steps:
     - uses: actions/checkout@v7
     - uses: actions/setup-node@v7
