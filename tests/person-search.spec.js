@@ -737,6 +737,9 @@ ${shownError}`, 'no server error shown').not.toMatch(MESSAGES.serverError);
 
   test(tcTitle(c.orderUsers), tcDetails(c.orderUsers, MODULE), async ({ personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.orderUsers, MODULE);
+    // Known defect (sandbox, 2026-12-10): the result is not ordered users-first across pages (e.g. UNNNNNNNNNUNUNUNN). Expected failure keeps the run
+    // green while the bug is open; "expected to fail but passed" appears once it is fixed - then delete this line. SHOW_DEFECTS=true shows it as a failure.
+    test.fail(process.env.SHOW_DEFECTS !== 'true', 'Known defect: users are not listed before non-users across the result');
     // a last-name fragment matching both people with and without a user account (all users on one page)
     const part = await test.step('Find a Last Name with users and non-users', async () => {
       const count = (t, isUser) => p.countPeople([

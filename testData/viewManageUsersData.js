@@ -17,9 +17,9 @@ const TEXT = {
   columns: ['Name', 'Email', 'Status', 'Security Role', 'Staff Role'],
   resultsLabel: /^Results:\s*\d+$/,
   searchPlaceholder: 'Search user',
-  statusOptions: ['Active', 'In active', 'All'],
+  statusOptions: ['All', 'Active', 'Inactive'], // order and texts of the live sandbox (default selected: All)
   active: 'Active',
-  inactive: 'In active',
+  inactive: 'Inactive',
   noResults: 'No users match your search.',
   createDialogTitle: 'Create User',
   createDialogMessage: "If the person is already in the system, load their record and select 'Grant Access' from the 'Actions' menu. Otherwise, you can add the person now.",

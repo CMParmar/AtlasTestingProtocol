@@ -65,6 +65,15 @@ class UserListPage extends BasePage {
     await this.statusFilter.selectOption(value);
   }
 
+  /** The sandbox opens the list on "All": switch to "Active" and wait until only active users are listed. */
+  async showActive() {
+    await this.selectStatus('active');
+    await this.page.waitForFunction(() => {
+      const cells = [...document.querySelectorAll('#usersTbody tr[data-email] td:nth-child(3)')].map(c => c.innerText.trim());
+      return cells.length > 0 && cells.every(t => t === 'Active');
+    });
+  }
+
   async search(text) {
     await this.searchInput.fill(text);
   }

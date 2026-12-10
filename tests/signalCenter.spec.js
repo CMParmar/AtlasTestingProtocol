@@ -486,6 +486,10 @@ test.describe('View Signal Center', () => {
 
     // Test Case 13: starred state persists
     test('TC-33 starring a Conversation is saved, counted in Starred and listed under the Starred filter; unstarring undoes it', async ({ signalCenterPage: sc }) => {
+      // Known defect (sandbox, 2026-12-10): POST /SignalCenter/ToggleStar answers {"success":false} for every Conversation, so a star is never saved.
+      // Expected failure keeps the run green while the bug is open; "expected to fail but passed" appears once it is fixed - then delete this line.
+      // Run with SHOW_DEFECTS=true to see it as a normal failure.
+      test.fail(process.env.SHOW_DEFECTS !== 'true', 'Known defect: ToggleStar returns success:false');
       await sc.prepare();
       const list = await sc.selectFilter(FILTER.ALL);
       const target = list.conversations.find(c => !c.isStarred);

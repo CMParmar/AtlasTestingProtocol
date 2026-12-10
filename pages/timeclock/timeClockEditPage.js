@@ -135,7 +135,16 @@ class TimeClockEditPage extends BasePage {
       this.page.waitForResponse(r => r.request().method() === 'POST' && CLOCK_IN.test(r.url()), { timeout: 30_000 }),
       this.clockInButton(projectId).first().click(),
     ]);
-    const { data } = await response.json();
+    let answer = await response.json();
+    // a project whose status blocks a direct Clock In (e.g. Completed) answers clockInBlocked: "Continue anyway" re-submits it
+    if (answer.clockInBlocked && answer.canContinue) {
+      const [confirmed] = await Promise.all([
+        this.page.waitForResponse(r => r.request().method() === 'POST' && CLOCK_IN.test(r.url()), { timeout: 30_000 }),
+        this.page.locator('#clockInBlockedContinue').click(),
+      ]);
+      answer = await confirmed.json();
+    }
+    const { data } = answer;
     await this.clockOutButton(projectId).first().waitFor({ state: 'visible', timeout: 15_000 });
     const { day } = await this.clockOutRunning(projectId);
     await this.reloadTimeSummary(projectId);
