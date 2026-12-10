@@ -28,8 +28,10 @@ jobs:
         # The WHOLE suite (every spec file in tests/) is split into 3 jobs. Specs that depend on each other stay in the SAME job, creators first.
         # Not run: Task specs (createTask/viewEditTask/manageTask) and send-email specs (reset-password, createuser, admin-reset).
         #   job1: (1 worker) Person searches change the same saved search preferences of the shared user; signalCenter shares per-user
-        #         scope/filters/starred counts; settings, time clock and session/sign-in-security specs change state of the shared user.
-        #   job2: (1 worker) all specs of the parent project's Conversation (follow/star state, messages) and documents; signIn.
+        #         scope/filters/starred counts; settings and session/sign-in-security specs change state of the shared user.
+        #   job2: (1 worker) all specs of the parent project's Conversation (follow/star state, messages) and documents; signIn;
+        #         every spec that clocks in (clock-in/out, timeclock-edit, workitem, service-cancel): a user has ONE running clock, so
+        #         they must never run in two jobs at once.
         #         Parallel workers overload /Project/Edit/818 (goto timeouts).
         #   job3: (5 workers) account/company/service/rate-card/project/person (creators before their update/search specs),
         #         workflow + work item, reports and the remaining record specs.
@@ -40,7 +42,6 @@ jobs:
               tests/person-search.spec.js tests/base-search.spec.js tests/advanced-search.spec.js
               tests/quick-search.spec.js tests/search-results-config.spec.js tests/signalCenter.spec.js
               tests/save-setting.spec.js tests/reminder-settings.spec.js tests/resolve-default-record.spec.js
-              tests/clock-in.spec.js tests/clock-out.spec.js tests/timeclock-edit.spec.js
               tests/session-expiration.spec.js tests/validate-session.spec.js tests/totp-authentication.spec.js
               tests/manage-user-access.spec.js tests/view-manage-users.spec.js tests/set-password.spec.js
           - name: job2
@@ -50,20 +51,21 @@ jobs:
               tests/conversation-follow.spec.js tests/conversation-star.spec.js tests/conversation-edit.spec.js
               tests/conversation-view.spec.js tests/conversationadd.spec.js tests/message-presentation.spec.js
               tests/message-search.spec.js tests/notify-user.spec.js tests/notification-governance.spec.js
-              tests/signIn.spec.js
+              tests/signIn.spec.js tests/clock-in.spec.js tests/clock-out.spec.js tests/timeclock-edit.spec.js
+              tests/workitem.spec.js tests/service-cancel.spec.js
           - name: job3
             workers: 5
             tests: >-
               tests/account.spec.js tests/account-update.spec.js tests/account-search.spec.js
               tests/company-search.spec.js tests/service.spec.js tests/service-update.spec.js
-              tests/service-cancel.spec.js tests/service-complete.spec.js tests/rate-card-add.spec.js
+              tests/service-complete.spec.js tests/rate-card-add.spec.js
               tests/rate-card.spec.js tests/bundle.spec.js tests/project.spec.js tests/project-update.spec.js
               tests/project-dashboard.spec.js tests/person.spec.js tests/person-update.spec.js
               tests/person-negative.spec.js tests/company.spec.js tests/company-update.spec.js
               tests/company-negative.spec.js tests/createserviceitem.spec.js
               tests/viewupdateserviceitem.spec.js tests/createworklow.spec.js tests/vieweditworklow.spec.js
               tests/publishworklow.spec.js tests/matirializeworklow.spec.js tests/changeserviceworkflow.spec.js
-              tests/workflow-simulation.spec.js tests/workitem.spec.js tests/workitemcalculate.spec.js
+              tests/workflow-simulation.spec.js tests/workitemcalculate.spec.js
               tests/createworkitem.spec.js tests/lifecyclehistory.spec.js
               tests/updateservicestagedomain.spec.js tests/report-create.spec.js tests/report-edit.spec.js
               tests/report-execute.spec.js tests/report-publish.spec.js tests/recently-viewed.spec.js
