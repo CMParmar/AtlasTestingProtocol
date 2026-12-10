@@ -111,6 +111,10 @@ jobs:
         LOGIN_EMAIL: ${{ secrets.LOGIN_EMAIL }}
         LOGIN_PASSWORD: ${{ secrets.LOGIN_PASSWORD }}
         TEST_TOTP_SECRET: ${{ secrets.TEST_TOTP_SECRET }}
+        # TOTP Authentication (62302): the user enrolled in an authenticator app (TEST_TOTP_SECRET is its secret)
+        TOTP_EMAIL: ${{ secrets.TOTP_EMAIL }}
+        TOTP_PASSWORD: ${{ secrets.TOTP_PASSWORD }}
+        ADMIN_TOTP_SECRET: ${{ secrets.ADMIN_TOTP_SECRET }}
     - uses: actions/upload-artifact@v7
       if: ${{ !cancelled() }}
       with:
