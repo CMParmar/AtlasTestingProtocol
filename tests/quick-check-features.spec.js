@@ -11,7 +11,7 @@
  *   SMK-C  Role-based permissions                        (admin allowed, restricted user denied, unknown record handled)
  *   SMK-D  Person CRUD + validation + search/sort        (create, read, update, required fields, quick search, grids)
  *   SMK-E  Documents / files                             (link + file upload, view, download, edit, delete)
- *   SMK-F  Notifications / e-mail                        (saved settings, task toast, reset e-mail - opt-in)
+ *   SMK-F  Notifications                                 (saved settings; the task and reset-password e-mail tests are commented out)
  *
  * "No console or API errors" (check 9) is enforced for EVERY test by the auto fixture `health` below: a test fails
  * when its page logs an uncaught exception / console error or the app answers a same-origin request with 4xx/5xx.
@@ -19,10 +19,9 @@
  *
  * Optional .env values (tests skip when missing):
  *   SMOKE_RESTRICTED_EMAIL / SMOKE_RESTRICTED_PASSWORD   a user WITHOUT the "User:List" permission (check 3, negative side)
- *   RUN_EMAIL_TESTS=1 + RESET_TARGET_EMAIL               really sends a password-reset e-mail to that dedicated user
  *   SMOKE_IGNORE_CONSOLE=regex1|regex2                   extra console noise to ignore
  *
- * Records created (one Person, two documents, one task) are tagged with the run id; the documents are deleted again.
+ * Records created (one Person, two documents) are tagged with the run id; the documents are deleted again.
  */
 
 const fs = require('fs');
@@ -30,7 +29,7 @@ const os = require('os');
 const path = require('path');
 const { test: base, expect } = require('../fixtures/fixtures');
 const { env } = require('../utils/testData');
-const { TaskPage } = require('../pages/task/taskPage');
+// const { TaskPage } = require('../pages/task/taskPage');   // only used by the commented-out SMK-F2 (sends e-mail)
 const { ROUTES, TASK, DOCUMENT } = require('../utils/constants');
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -585,7 +584,11 @@ test.describe('SMK-F Notifications and e-mail', () => {
     const restored = await n.setValue(KEY, original);                 // leave the shared user as we found it
     expect(restored && restored.success).toBe(true);
   });
-
+  // ------------------------------------------------------------------------------------------------------------
+  // COMMENTED OUT on purpose: these tests send e-mail (a saved task notifies, a reset request mails the user).
+  // Remove the comment markers (and restore the TaskPage import at the top) to run them again.
+  // ------------------------------------------------------------------------------------------------------------
+  /*
   test('SMK-F2 Creating a task shows the success notification; empty title is rejected', smoke('SMK-F2', true), async ({ page, health }) => {
     health.allow(/\/task/i);
     const task = new TaskPage(page);
@@ -621,6 +624,8 @@ test.describe('SMK-F Notifications and e-mail', () => {
       await context.close();
     }
   });
+  */
+
 });
 
 
@@ -757,9 +762,12 @@ const PAGE_MODULES = [
     await expect(page.getByRole('button', { name: 'Choose Dashboard' }), 'Actions menu lists dashboard actions').toBeVisible();
   }],
   ['assignments', 'Assignments', '/task', /Assignments/i, ['#btnAssignmentsAddTask', '#fltTaskStatus', '#fltDueDate', 'button.assignments-tab'], async page => {
-    await page.locator('#btnAssignmentsAddTask').click();
-    await expect(page.getByRole('heading', { name: 'Create New Task' })).toBeVisible();
-    await expect(page.locator('#ActionItemName')).toBeEditable();
+    // COMMENTED OUT: opens the Create Task drawer (a saved task sends e-mail); replaced by a read-only filter check
+    // await page.locator('#btnAssignmentsAddTask').click();
+    // await expect(page.getByRole('heading', { name: 'Create New Task' })).toBeVisible();
+    // await expect(page.locator('#ActionItemName')).toBeEditable();
+    await expect(page.locator('#fltTaskStatus')).toBeEnabled();
+    await expect(page.locator('#fltDueDate')).toBeEnabled();
   }],
   ['signal-center', 'Signal Center', '/SignalCenter', /Signal Center/i, ['main'], null],
   ['recently-viewed', 'Recently Viewed', '/RecentlyViewed', /Recently Viewed/i, ['#dt-search-0', '#dt-length-0', 'table'], page => dataTableSearch(page, '#dt-search-0')],
