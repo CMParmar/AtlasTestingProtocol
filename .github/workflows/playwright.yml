@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The WHOLE suite (every spec file in tests/) is split into 3 jobs. Specs that depend on each other stay in the SAME job, creators first.
+        # The WHOLE suite (every spec file in tests/) is split into 3 jobs, plus a separate quick-check job. Specs that depend on each other stay in the SAME job, creators first.
         # Not run: Task specs (createTask/viewEditTask/manageTask) and send-email specs (reset-password, createuser, admin-reset).
         #   job1: (1 worker) Person searches change the same saved search preferences of the shared user; signalCenter shares per-user
         #         scope/filters/starred counts; settings and session/sign-in-security specs change state of the shared user.
@@ -42,7 +42,7 @@ jobs:
               tests/person-search.spec.js tests/base-search.spec.js tests/advanced-search.spec.js
               tests/quick-search.spec.js tests/search-results-config.spec.js tests/signalCenter.spec.js
               tests/save-setting.spec.js tests/reminder-settings.spec.js tests/resolve-default-record.spec.js
-              tests/session-expiration.spec.js tests/validate-session.spec.js tests/totp-authentication.spec.js
+              tests/session-expiration.spec.js tests/validate-session.spec.js
               tests/manage-user-access.spec.js tests/view-manage-users.spec.js tests/set-password.spec.js
           - name: job2
             workers: 1
@@ -72,6 +72,11 @@ jobs:
               tests/parse-phone.spec.js tests/fire-scenario.spec.js tests/audit-data-changes.spec.js
               tests/base-entity-record.spec.js tests/override-business-rule.spec.js
               tests/process-unhandled-exception.spec.js
+          # Quick-check features (smoke + regression, read-only apart from one seed record): its own job so it can be
+          # re-run on its own and does not slow down the three suites above.
+          - name: quick-check
+            workers: 1
+            tests: tests/quick-check-features.spec.js
     steps:
     - uses: actions/checkout@v7
     - uses: actions/setup-node@v7

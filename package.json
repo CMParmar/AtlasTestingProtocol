@@ -5,6 +5,9 @@
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed",
+    "test:smoke": "playwright test tests/quick-check-features.spec.js --project=functional --workers=1 --grep @smoke",
+    "test:regression": "playwright test tests/quick-check-features.spec.js --project=functional --workers=3 --grep @regression",
+    "test:smoke:critical": "playwright test tests/quick-check-features.spec.js --project=functional --workers=1 --grep @critical",
     "report": "playwright show-report reports/html",
     "test:createuser": "playwright test tests/createuser.spec.js",
     "test:createuser:headed": "playwright test tests/createuser.spec.js --headed",

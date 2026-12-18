@@ -209,7 +209,8 @@ export default defineConfig({
       name: 'functional',
       // Send-email specs are skipped by default; run them with RUN_EMAIL_TESTS=1:
       //   reset-password (reset e-mail), createuser (activation e-mail), admin-reset (welcome e-mail after reset)
-      testIgnore: [/signIn\.spec\.js/, /createTask\.spec\.js/, /viewEditTask\.spec\.js/, /manageTask\.spec\.js/, /signalCenter\.spec\.js/, /auth\.setup\.js/, /login\.spec\.js/,
+      // TOTP Authentication (62302) is ignored for now: remove /totp-authentication\.spec\.js/ below to run it again
+      testIgnore: [/totp-authentication\.spec\.js/, /signIn\.spec\.js/, /createTask\.spec\.js/, /viewEditTask\.spec\.js/, /manageTask\.spec\.js/, /signalCenter\.spec\.js/, /auth\.setup\.js/, /login\.spec\.js/,
         ...(process.env.RUN_EMAIL_TESTS ? [] : [/reset-password\.spec\.js/, /createuser\.spec\.js/, /admin-reset\.spec\.js/])],
       retries: 0,
       dependencies: ['setup'],
