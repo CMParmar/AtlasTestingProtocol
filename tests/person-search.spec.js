@@ -223,11 +223,14 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     const payload = '<script>alert(1)</script>';
     const dialogs = [];
     page.on('dialog', async d => { dialogs.push(d.message()); await d.dismiss(); });
-    const res = await quickSearch(p, payload);
-    await recordTestValues(testInfo, { search: payload, Results: res.total });
-    expectOk(res);
+    // quickSearchIfRuns (10 s) instead of quickSearch (45 s): the server blocks this text, so no search request is sent
+    const res = await p.quickSearchIfRuns(payload);
+    await recordTestValues(testInfo, { search: payload, Results: res ? res.total : 'search did not run' });
     await page.waitForTimeout(1_000);
     expect(dialogs, 'DEFECT: script in the search text was executed').toEqual([]);
+    const pageTitle = (await page.locator('h1, h2').first().innerText().catch(() => '')).trim();
+    expect(res, `DEFECT: the search did not run - the server blocked the script text (page shows "${pageTitle}")`).not.toBeNull();
+    expectOk(res);
     expect(await page.locator('main').innerText(), 'no server error shown').not.toMatch(MESSAGES.serverError);
     expect(res.total, 'no person matches the script text').toBe(0);
   });

@@ -187,7 +187,9 @@ test.describe('View and Manage Users (62332)', () => {
   test(tcTitle(c.sortEmail), tcDetails(c.sortEmail, MODULE), async ({ userListPage: p }) => {
     await applyAllureLabels(c.sortEmail, MODULE);
     await p.setPageSize('All');
-    const cmp = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+    // The server sorts character by character, ignoring case (a digit sorts before "@": shrenik114@... before shrenik@...).
+    // localeCompare would put "@" before digits, so compare ordinally.
+    const cmp = (a, b) => { const x = a.toLowerCase(), y = b.toLowerCase(); return x < y ? -1 : x > y ? 1 : 0; };
     await p.sortBy(2);
     await expect.poll(async () => { const e = await p.emails(); return JSON.stringify(e) === JSON.stringify([...e].sort(cmp)); }).toBe(true);
     await p.sortBy(2);

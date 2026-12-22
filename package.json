@@ -9,6 +9,7 @@
     "test:regression": "playwright test tests/quick-check-features.spec.js --project=functional --workers=3 --grep @regression",
     "test:smoke:critical": "playwright test tests/quick-check-features.spec.js --project=functional --workers=1 --grep @critical",
     "report": "playwright show-report reports/html",
+    "test:basesearch": "playwright test tests/base-search.spec.js --project=functional --workers=1",
     "test:signalcenter": "playwright test tests/signalCenter.spec.js --project=chromium-auth --workers=1",
     "test:createuser": "playwright test tests/createuser.spec.js",
     "test:createuser:headed": "playwright test tests/createuser.spec.js --headed",
