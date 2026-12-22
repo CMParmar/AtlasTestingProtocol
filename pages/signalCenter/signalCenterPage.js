@@ -11,7 +11,7 @@ const { BasePage } = require('../basePage');
 const { ROUTES, SIGNAL_CENTER } = require('../../utils/constants');
 
 const { API } = SIGNAL_CENTER;
-const RESPONSE_TIMEOUT = 20_000;
+const RESPONSE_TIMEOUT = 60_000; // the sandbox can take well over 20 s to answer a list request
 
 /** "May 25" -- how a row prints its Conversation Activity Date (month short, day two digits, en-US). */
 function formatRowDate(isoDateTime) {
@@ -143,7 +143,9 @@ class SignalCenterPage extends BasePage {
   async loadAllRows(maxLoads = 30) {
     const loads = [];
     for (let i = 0; i < maxLoads; i++) {
-      const more = await this.scrollForMore(2_500);
+      // Wait long enough for a slow sandbox: giving up early (null) would be mistaken for "nothing more to load" and stop with rows missing.
+      // The loop normally ends on hasMoreResults === false, so the full wait is only paid when the list was already complete.
+      const more = await this.scrollForMore(15_000);
       if (!more) break;
       loads.push(more);
       if (!more.hasMoreResults) break;
@@ -289,6 +291,28 @@ class SignalCenterPage extends BasePage {
   /** Makes POSTs to the endpoint fail at network level (like a dropped connection). */
   async failRequests(urlPart = API.LIST) {
     await this.page.route(`**${urlPart}*`, route => (route.request().method() === 'POST' ? route.abort('failed') : route.continue()));
+  }
+
+  /**
+   * Makes the list request fail, clicks a filter tab and waits until the error banner is shown.
+   * The banner is only visible for 5 s, and on the slow sandbox the page is sometimes re-rendered or the click is swallowed,
+   * so the banner never appears. When that happens the page is reopened and the attempt repeated.
+   */
+  async triggerFailedLoad(filter, attempts = 3) {
+    for (let attempt = 1; ; attempt++) {
+      await this.failRequests();
+      try {
+        const failed = this.page.waitForEvent('requestfailed', { predicate: r => r.url().includes(API.LIST), timeout: 15_000 });
+        await this.click(this.filterTab(filter));
+        await failed;
+        await this.errorMessage.waitFor({ state: 'visible', timeout: 5_000 });
+        return;
+      } catch (error) {
+        if (attempt >= attempts) throw error;
+        await this.restoreRequests();
+        await this.openSignalCenter();
+      }
+    }
   }
 
   async restoreRequests(urlPart = API.LIST) {

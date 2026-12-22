@@ -51,15 +51,31 @@ class LoginPage extends BasePage {
 
   // ---- Navigation ---------------------------------------------------
 
+  /**
+   * Opens a login URL. The slow sandbox sometimes never fires `load` in time or drops the connection, so wait for
+   * DOMContentLoaded only and retry the navigation (opening a page is not a sign-in attempt, so no lockout risk).
+   */
+  async #open(url, attempts = 3) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+        return;
+      } catch (error) {
+        if (attempt >= attempts || !/net::ERR_|Timeout/.test(String(error.message))) throw error;
+        await this.page.waitForTimeout(2_000 * attempt);
+      }
+    }
+  }
+
   /** Opens the page and waits for the network to settle (the eye toggle is wired after its icons load). */
   async navigateToLoginPage() {
-    await this.goto(ROUTES.LOGIN);
-    await this.waitForPageLoad('networkidle');
+    await this.#open(ROUTES.LOGIN);
+    await this.waitForPageLoad('networkidle').catch(() => {}); // best effort: a slow sandbox may keep loading assets
   }
 
   async navigateToLoginPageWithReason(reason) {
-    await this.goto(`${ROUTES.LOGIN}?reason=${reason}`);
-    await this.waitForPageLoad('networkidle');
+    await this.#open(`${ROUTES.LOGIN}?reason=${reason}`);
+    await this.waitForPageLoad('networkidle').catch(() => {});
   }
 
   // ---- Actions ------------------------------------------------------

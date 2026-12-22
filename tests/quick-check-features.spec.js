@@ -1092,9 +1092,12 @@ for (const [key, name, recordKey, pane, expectation] of TAB_MODULES) {
     regTest(`REG-${key}-5 tab works again after a reload`, regression(`REG-${key}-5`, key), async ({ page, seed }) => {
       await open(page, seed);
       await page.reload({ waitUntil: 'domcontentloaded' });
-      await tab(page).click();
+      await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});   // the tab handlers are bound after the scripts finish
       const p = page.locator(pane).first();
-      await expect(p).toBeVisible({ timeout: 30_000 });
+      await expect(async () => {   // a click that lands before the page script is ready does nothing: click again
+        await tab(page).click();
+        await expect(p).toBeVisible({ timeout: 5_000 });
+      }).toPass({ timeout: 40_000 });
       await expect(async () => { await expectation(page, p); }).toPass({ timeout: 30_000 });
     });
   });

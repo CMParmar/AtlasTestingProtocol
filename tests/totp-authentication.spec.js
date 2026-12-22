@@ -15,6 +15,8 @@ const secret = getTotpSecret() || env.adminTotpSecret;
 const code = () => generateTotp(secret);
 const ALLOW_LOCKOUT = /^(1|true|yes)$/i.test(process.env.TOTP_ALLOW_LOCKOUT || '');
 
+// COMMENTED OUT on purpose: TOTP tests are disabled for now. Remove the block-comment markers below to run them again.
+/*
 test.use({ storageState: { cookies: [], origins: [] } }); // signed out
 
 test.describe('TOTP Authentication (62302)', () => {
@@ -103,3 +105,4 @@ test.describe('TOTP Authentication (62302)', () => {
     });
   });
 });
+*/

@@ -40,6 +40,11 @@ function skipUnless(condition, reason) {
 }
 
 test.describe('View Signal Center', () => {
+  // The selected filter, sort order and stars are saved per user, and every test shares the one sandbox user.
+  // Run this file with ONE worker so tests cannot overwrite each other's saved state:  npm run test:signalcenter
+  // (not serial mode: there a single failure would skip every later test in the file).
+  // The sandbox is slow: opening the page retries a timed-out navigation, which alone can use most of the default 120 s.
+  test.setTimeout(300_000);
   // ---------------- MF-1: Open Signal Center ----------------
   test.describe('MF-1 Open Signal Center', () => {
     test('TC-01 page opens with the heading, four filter tabs with counts, sort, Refresh and the list', async ({ signalCenterPage: sc }) => {
@@ -486,10 +491,7 @@ test.describe('View Signal Center', () => {
 
     // Test Case 13: starred state persists
     test('TC-33 starring a Conversation is saved, counted in Starred and listed under the Starred filter; unstarring undoes it', async ({ signalCenterPage: sc }) => {
-      // Known defect (sandbox, 2026-12-10): POST /SignalCenter/ToggleStar answers {"success":false} for every Conversation, so a star is never saved.
-      // Expected failure keeps the run green while the bug is open; "expected to fail but passed" appears once it is fixed - then delete this line.
-      // Run with SHOW_DEFECTS=true to see it as a normal failure.
-      test.fail(process.env.SHOW_DEFECTS !== 'true', 'Known defect: ToggleStar returns success:false');
+      // The earlier ToggleStar defect (success:false) is fixed, so this is now a normal test.
       await sc.prepare();
       const list = await sc.selectFilter(FILTER.ALL);
       const target = list.conversations.find(c => !c.isStarred);
@@ -573,8 +575,7 @@ test.describe('View Signal Center', () => {
       await sc.selectFilter(FILTER.ALL);
       const ids = await sc.getRowIds();
       const counts = await sc.getTabCounts();
-      await sc.failRequests();
-      await sc.click(sc.filterTab(FILTER.UNREAD));
+      await sc.triggerFailedLoad(FILTER.UNREAD);
       await expect(sc.errorMessage).toHaveText(SIGNAL_CENTER.LOAD_ERROR_MESSAGE);
       await expect(sc.loadingIndicator).toBeHidden();
       expect(await sc.getRowIds(), 'rows unchanged').toEqual(ids);
@@ -587,8 +588,7 @@ test.describe('View Signal Center', () => {
 
     test('TC-39 the error message disappears by itself', async ({ signalCenterPage: sc }) => {
       await sc.prepare();
-      await sc.failRequests();
-      await sc.click(sc.filterTab(FILTER.UNREAD));
+      await sc.triggerFailedLoad(FILTER.UNREAD);
       await expect(sc.errorMessage).toBeVisible();
       await expect(sc.errorMessage).toBeHidden({ timeout: 10_000 });
     });

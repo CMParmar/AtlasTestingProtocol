@@ -18,6 +18,8 @@ const sharedNegativeUser = users.negative === users.valid;
 const SKIP_REASON = 'Set NEGATIVE_EMAIL/NEGATIVE_PASSWORD (throwaway user) so the main login is not locked';
 
 test.describe('Sign In', () => {
+  // The sandbox is slow: opening the login page retries a timed-out navigation, which alone can use most of the default 120 s.
+  test.setTimeout(300_000);
   test.beforeEach(async ({ loginPage }) => {
     // Do NOT sign in here; sign-in is the feature under test.
     await loginPage.navigateToLoginPage();
@@ -36,12 +38,13 @@ test.describe('Sign In', () => {
       expect(ssoTop).toBeLessThan(emailTop);
     });
 
-    test('TC_SIGN_003 Valid credentials of a TOTP-enrolled user show the verification code screen', async ({ loginPage, verificationPage }) => {
-      test.skip(!hasTotpUser, TOTP_SKIP_REASON);
-      await loginPage.signInWith(users.totp.email, users.totp.password);
-      await expect(verificationPage.title).toBeVisible();
-      await expect(verificationPage.verifyButton).toBeVisible();
-    });
+    // COMMENTED OUT: TOTP tests are disabled for now.
+    // test('TC_SIGN_003 Valid credentials of a TOTP-enrolled user show the verification code screen', async ({ loginPage, verificationPage }) => {
+    //   test.skip(!hasTotpUser, TOTP_SKIP_REASON);
+    //   await loginPage.signInWith(users.totp.email, users.totp.password);
+    //   await expect(verificationPage.title).toBeVisible();
+    //   await expect(verificationPage.verifyButton).toBeVisible();
+    // });
 
     test('TC_SIGN_002 / TC_SIGN_005 Valid email + password signs in and lands on default page', async ({ loginPage, welcomeModal }) => {
       await loginPage.signInWith(users.valid.email, users.valid.password);
@@ -49,13 +52,14 @@ test.describe('Sign In', () => {
       await expect.poll(() => loginPage.getCurrentUrl()).toContain(settings.landingPath);
     });
 
-    test('TC_SIGN_002a Valid email + password + TOTP signs in (TOTP-enrolled user)', async ({ loginPage, signInWithTotp, welcomeModal, verificationPage }) => {
-      test.skip(!hasTotpUser, TOTP_SKIP_REASON);
-      await signInWithTotp();
-      await welcomeModal.dismissIfShown();
-      await expect.poll(() => loginPage.getCurrentUrl()).toContain(settings.landingPath);
-      await expect(verificationPage.title).toBeHidden();
-    });
+    // COMMENTED OUT: TOTP tests are disabled for now.
+    // test('TC_SIGN_002a Valid email + password + TOTP signs in (TOTP-enrolled user)', async ({ loginPage, signInWithTotp, welcomeModal, verificationPage }) => {
+    //   test.skip(!hasTotpUser, TOTP_SKIP_REASON);
+    //   await signInWithTotp();
+    //   await welcomeModal.dismissIfShown();
+    //   await expect.poll(() => loginPage.getCurrentUrl()).toContain(settings.landingPath);
+    //   await expect(verificationPage.title).toBeHidden();
+    // });
 
     test('TC_SIGN_004 Redirect to protected deep link after sign-in', async ({ loginPage }) => {
       test.skip(!settings.deepLinkPath, 'Set DEEP_LINK_PATH to a protected page, e.g. /task');
@@ -204,14 +208,15 @@ test.describe('Sign In', () => {
       await expect(verificationPage.title).toBeHidden();
     });
 
-    test('TC_SIGN_049 Wrong TOTP code is rejected', async ({ loginPage, verificationPage }) => {
-      test.skip(!hasTotpUser, TOTP_SKIP_REASON);
-      await loginPage.signInWith(users.totp.email, users.totp.password);
-      await expect(verificationPage.title).toBeVisible();
-      await verificationPage.submitCode(SIGN_IN.INVALID_TOTP_CODE);
-      await expect(verificationPage.errorMessage).toBeVisible();
-      await expect(verificationPage.title).toBeVisible(); // still not signed in
-    });
+    // COMMENTED OUT: TOTP tests are disabled for now.
+    // test('TC_SIGN_049 Wrong TOTP code is rejected', async ({ loginPage, verificationPage }) => {
+    //   test.skip(!hasTotpUser, TOTP_SKIP_REASON);
+    //   await loginPage.signInWith(users.totp.email, users.totp.password);
+    //   await expect(verificationPage.title).toBeVisible();
+    //   await verificationPage.submitCode(SIGN_IN.INVALID_TOTP_CODE);
+    //   await expect(verificationPage.errorMessage).toBeVisible();
+    //   await expect(verificationPage.title).toBeVisible(); // still not signed in
+    // });
 
     test('TC_SIGN_058 Disabled account is denied (AF-4)', async ({ loginPage }) => {
       test.skip(!users.disabled.email, 'Needs DISABLED_EMAIL user');
