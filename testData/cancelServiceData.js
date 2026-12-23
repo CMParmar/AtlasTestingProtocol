@@ -5,7 +5,7 @@ const { ITEMS } = require('./serviceData');
  * Use case 62476 - Cancel Service (module SERV; the sandbox UI calls a Service a "Deliverable").
  * Test-case ids are the use case's "Additional Test Cases" (T-1 .. T-18, section 13*); T-19 and up are extra cases found on
  * the live sandbox (Go back from the dialog, the "Continue anyway" override of the blocked clock-in dialog).
- * Every test creates its own Deliverable on SERVICE_ACCOUNT_NAME (default "Test case factory") so tests never depend on each other.
+ * Every test creates its own Deliverable on SERVICE_ACCOUNT_NAME (default "Stratym Test case factory") so tests never depend on each other.
  * Names carry keyword + run tag so every run is unique.
  *
  * The sandbox has no "Cancel Service" command: the terminal status "Canceled" is chosen in the Status dropdown and Save raises the

@@ -13,6 +13,13 @@ async function resolveServiceAccounts(browser) {
   try {
     const servicePage = new ServicePage(page);
     await servicePage.gotoCreate();
+    // The Account list can fill after the form is shown: wait for the accounts before reading it.
+    for (const accountName of Object.values(ACCOUNTS)) {
+      const exact = new RegExp(`^\\s*${accountName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
+      await servicePage.account.locator('option').filter({ hasText: exact }).first()
+        .waitFor({ state: 'attached', timeout: 30_000 })
+        .catch(() => { /* reported below */ });
+    }
     const options = await servicePage.account.locator('option:not([value=""])')
       .evaluateAll(os => os.map(o => ({ id: o.value, name: o.textContent.trim() })));
     const out = {};

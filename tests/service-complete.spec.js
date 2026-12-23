@@ -8,7 +8,7 @@ const { tcDetails, tcTitle, applyAllureLabels, recordTestValues, recordUrl } = r
  * Complete Service (SERV, use case 62477). The sandbox UI calls a Service a "Deliverable": /Service/Edit/{id}.
  * There is no "Complete Service" command: the user chooses the status "Completed" in the Status dropdown, clicks Save and
  * confirms the dialog #confirmModal ("Mark deliverable as complete?"). Every test creates its own Deliverable on
- * SERVICE_ACCOUNT_NAME (default "Test case factory") through Create Service, then completes it on /Service/Edit/{id}.
+ * SERVICE_ACCOUNT_NAME (default "Stratym Test case factory") through Create Service, then completes it on /Service/Edit/{id}.
  * Deliverables are NOT deleted. Runs in the "functional" project (saved session, no retries). Locators were taken from the
  * live sandbox (see pages/service/completeServicePage.js).
  *

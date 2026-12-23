@@ -7,7 +7,7 @@ const { expectNotSaved } = require('../utils/negative');
 
 /**
  * Use case 62433 - Create Service (SERV). The sandbox UI calls a Service a "Deliverable": /Service/Create[?AccountID|?ProjectID].
- * Every Deliverable is created on an EXISTING account (SERVICE_ACCOUNT_NAME, default "Test case factory") and, when a
+ * Every Deliverable is created on an EXISTING account (SERVICE_ACCOUNT_NAME, default "Stratym Test case factory") and, when a
  * project is needed, on that account's first project. Deliverables are NOT deleted; each one is listed with its URL in
  * reports/excel/service/Atlas_Service_<YYYY-MM-DD>.xlsx.
  *

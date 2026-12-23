@@ -20,7 +20,7 @@ const { env } = require('../utils/testData');
  * Project phases (sandbox, in execution order): Planning, Design, Development, Testing, Review, Acceptance.
  * NO CLEANUP: every record stays in the sandbox and is listed in the dated workbook.
  *
- * Optional environment: SERVICE_ACCOUNT_NAME (account the Deliverables and the project are created on, default "Test case factory").
+ * Optional environment: SERVICE_ACCOUNT_NAME (account the Deliverables and the project are created on, default "Stratym Test case factory").
  */
 const MODULE = 'WorkItem Readiness';
 
@@ -109,7 +109,7 @@ const SCENARIO = {
     accountName: 'Readiness Revenue', accountingId: `ACC-WRC-${tag.replace(/\D/g, '')}`, isTaxable: false, allowedBillingTypes: ['Fixed Price'],
     defaultBillingType: '', unitOfMeasure: 'Hour', typicalHours: '' },
   project: { projectName: name('Project') },
-  account: process.env.SERVICE_ACCOUNT_NAME || 'Test case factory',
+  account: process.env.SERVICE_ACCOUNT_NAME || 'Stratym Test case factory',
   stage: 'Planning',
   phases: { start: 'Planning', design: 'Design', development: 'Development', review: 'Review', acceptance: 'Acceptance' },
 };

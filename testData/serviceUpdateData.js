@@ -5,7 +5,7 @@ const { ITEMS } = require('./serviceData');
  * View & Edit Service (module SERV; the sandbox UI calls a Service a "Deliverable" and the Service Item a "Deliverable Type").
  * Test-case ids are the use case's "Additional Test Cases" (T-1 .. T-38); T-39 and up are the cases added for the later
  * change requests (Create / Link change request 62877, View change requests 62940, Scheduled / Actual Start Date).
- * Every test creates its own Deliverable on SERVICE_ACCOUNT_NAME (default "Test case factory") so tests never depend on each other.
+ * Every test creates its own Deliverable on SERVICE_ACCOUNT_NAME (default "Stratym Test case factory") so tests never depend on each other.
  * Names carry keyword + run tag so every run is unique.
  */
 const MODULE = 'Service Update';

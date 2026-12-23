@@ -14,7 +14,7 @@ const { env } = require('../utils/testData');
  * Every work item name starts with "Playwright CWI" and ends with the run tag.
  * NO CLEANUP: every record stays in the sandbox and is listed in the dated workbook.
  *
- * Optional environment: SERVICE_ACCOUNT_NAME (account of the Deliverables and the project, default "Test case factory").
+ * Optional environment: SERVICE_ACCOUNT_NAME (account of the Deliverables and the project, default "Stratym Test case factory").
  */
 const MODULE = 'Create Work Item';
 
@@ -89,7 +89,7 @@ const SCENARIO = {
     accountName: 'Work Item Revenue', accountingId: `ACC-CWI-${tag.replace(/\D/g, '')}`, isTaxable: false, allowedBillingTypes: ['Fixed Price'],
     defaultBillingType: '', unitOfMeasure: 'Hour', typicalHours: '' },
   project: { projectName: name('Project') },
-  account: process.env.SERVICE_ACCOUNT_NAME || 'Test case factory',
+  account: process.env.SERVICE_ACCOUNT_NAME || 'Stratym Test case factory',
   stage: 'Planning',
   terminalService: 'Completed',
   terminalProject: ['Completed', 'Canceled'],

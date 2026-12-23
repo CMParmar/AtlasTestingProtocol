@@ -7,7 +7,7 @@ const { tcDetails, tcTitle, applyAllureLabels, knownDefect, recordTestValues, re
  * Cancel Service (SERV, use case 62476). The sandbox UI calls a Service a "Deliverable": /Service/Edit/{id}.
  * There is no "Cancel Service" command: the user chooses the status "Canceled" in the Status dropdown, clicks Save and confirms the
  * cancel dialog (#confirmModal, optional reason). Every test creates its own Deliverable on SERVICE_ACCOUNT_NAME (default
- * "Test case factory") through Create Service, then cancels it on /Service/Edit/{id}. Deliverables are NOT deleted.
+ * "Stratym Test case factory") through Create Service, then cancels it on /Service/Edit/{id}. Deliverables are NOT deleted.
  * Runs in the "functional" project (saved session, no retries). Locators were taken from the live sandbox
  * (see pages/service/cancelServicePage.js).
  *

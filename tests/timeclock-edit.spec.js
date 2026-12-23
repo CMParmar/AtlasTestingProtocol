@@ -37,6 +37,7 @@ async function begin(testCase, testInfo) {
 
 /** Seeds an entry of the signed-in user, opens it in the drawer and logs it; returns its TimeClock id. */
 async function seedAndOpen(p, testInfo) {
+  testInfo.setTimeout(360_000); // room for the seeding retries when the sandbox is slow
   const entry = await test.step('Seed a time entry (Clock In, Clock Out) and open it', async () => {
     const entry = await p.seedEntry(DATA.projectId);
     await p.openEntry(entry.id);
@@ -108,7 +109,8 @@ test.describe('View & Edit TimeClock', () => {
     await begin(c.overMax, testInfo);
     const id = await seedAndOpen(p, testInfo);
     const before = await p.values();
-    await recordTestValues(testInfo, { 'Start Task': DATA.maxStart, 'End Task': DATA.overMaxEnd });
+    await recordTestValues(testInfo, { 'Task Date': DATA.longWindowDay, 'Start Task': DATA.maxStart, 'End Task': DATA.overMaxEnd });
+    await p.setDate(DATA.longWindowDay);
     await p.setStart(DATA.maxStart);
     await p.setEnd(DATA.overMaxEnd);
     const result = await saveAndExpectRefused(p, id, before);
@@ -207,7 +209,8 @@ test.describe('View & Edit TimeClock', () => {
     skipBeforeNoon(testInfo);
     await begin(c.exactMax, testInfo);
     const id = await seedAndOpen(p, testInfo);
-    await recordTestValues(testInfo, { 'Start Task': DATA.maxStart, 'End Task': DATA.maxEnd });
+    await recordTestValues(testInfo, { 'Task Date': DATA.longWindowDay, 'Start Task': DATA.maxStart, 'End Task': DATA.maxEnd });
+    await p.setDate(DATA.longWindowDay);
     await p.setStart(DATA.maxStart);
     await p.setEnd(DATA.maxEnd);
     await saveAndExpectSaved(p);

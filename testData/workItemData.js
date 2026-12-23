@@ -52,7 +52,7 @@ const MESSAGES = {
   reminderPast: 'Select a reminder date and time in the future.',
   titleRequired: 'Title is required',
   hoursMin: 'Estimated Hours must be 0 or greater',
-  deleted: /This work item was deleted on/i,
+  deleted: /This work item was archived on/i,
   clockedOut: "You've clocked out successfully.",
   noReminder: 'Set a reminder',
 };
@@ -64,7 +64,6 @@ const VIEWER = 'User can view the parent Deliverable (Service).';
 const EDITOR = 'User has PERM.TASK.WorkItem.Update.';
 const STATUS_EDITOR = 'User has PERM.TASK.WorkItem.UpdateStatus.';
 /** Full-page Save (POST /WorkItem/Edit/{id}) redirects to /Error/Error in the sandbox for every change, even an unchanged form. */
-const PAGE_SAVE_DEFECT = 'Save on the Work Item page (/WorkItem/Edit/{id}) redirects to /Error/Error instead of saving (observed 27 Nov 2026, also with no changes). Saving from the Deliverable work item drawer works.';
 
 const cases = {
   // ---------- MF-1 Load Work Item page (workitem.spec.js - view)
@@ -150,10 +149,10 @@ const cases = {
   // ---------- MF-3 edit core fields (workitem.spec.js - edit)
   editNamePage: tc('TC-51', 'critical', 'Edit Name on the Work Item page and save',
     'Change the name on /WorkItem/Edit/{id} and Save: the page re-renders with the new name (MF-3).', EDITOR, 'New name saved.',
-    { data: { label: 'EditName' }, defect: PAGE_SAVE_DEFECT }),
+    { data: { label: 'EditName' } }),
   editAllPage: tc('TC-52..56', 'critical', 'Edit description, estimated hours, due date and assignee on the Work Item page',
     'Change every core field on /WorkItem/Edit/{id} and Save (MF-3).', EDITOR, 'Every value saved.',
-    { data: { label: 'EditAll', description: 'Edited by Playwright.', estimatedHours: '7.5', dueDateIn: 20 }, defect: PAGE_SAVE_DEFECT }),
+    { data: { label: 'EditAll', description: 'Edited by Playwright.', estimatedHours: '7.5', dueDateIn: 20 } }),
   editDrawer: tc('TC-51d', 'critical', 'Edit core fields from the Deliverable work item drawer',
     'Change name, description, estimated hours, due date and assignee in the drawer and Save: the Work Item page shows the new values (MF-3).',
     EDITOR, 'Every value saved.', { data: { label: 'EditDrawer', description: 'Edited in the drawer by Playwright.', estimatedHours: '7.5', dueDateIn: 20 } }),

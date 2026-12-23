@@ -16,7 +16,7 @@ const { env } = require('../utils/testData');
  *     Versioned Flow    v1 V Plan, V Execute, V Close; v2 (Create Draft from v1) + V Handover   compatible
  *     Incompatible Flow Solo Task                                       NOT compatible
  *     Unpublished Flow  Parked Task - made compatible, then unpublished (no published version)
- *   Deliverables (account "Test case factory", no project):
+ *   Deliverables (account "Stratym Test case factory", no project):
  *     Offer Deliverable          Alpha, untouched, never changed - the pop-up / refusal tests
  *     Switch Deliverable         Alpha; Alpha Intake set In Progress, Alpha Build assigned -> changed to Beta
  *     Clean Switch Deliverable   Alpha, untouched -> changed to Beta
@@ -27,7 +27,7 @@ const { env } = require('../utils/testData');
  *     Completed Deliverable      Versioned v1, status Completed (terminal)
  * NO CLEANUP: every record stays in the sandbox and is listed in the dated workbook.
  *
- * Optional environment: SERVICE_ACCOUNT_NAME (account the Deliverables are created on, default "Test case factory").
+ * Optional environment: SERVICE_ACCOUNT_NAME (account the Deliverables are created on, default "Stratym Test case factory").
  */
 const MODULE = 'Change Service Workflow';
 
@@ -85,7 +85,7 @@ const SCENARIO = {
   deliverableType: { serviceItemName: name('Deliverable Type'), description: `${kw} Deliverable Type for the change service workflow tests`,
     accountName: 'Change Workflow Revenue', accountingId: `ACC-CSW-${tag.replace(/\D/g, '')}`, isTaxable: false, allowedBillingTypes: ['Fixed Price'],
     defaultBillingType: '', unitOfMeasure: 'Hour', typicalHours: '' },
-  account: process.env.SERVICE_ACCOUNT_NAME || 'Test case factory',
+  account: process.env.SERVICE_ACCOUNT_NAME || 'Stratym Test case factory',
   stage: 'Planning',
   touchedStatus: 'In Progress',
   terminalStatus: 'Completed',

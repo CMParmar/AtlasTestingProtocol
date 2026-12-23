@@ -49,6 +49,10 @@ async function addCloud(documentPage, title, url = DOCUMENT.GOOGLE_DOC_URL, extr
 }
 
 test.describe('Add Document (62431)', () => {
+  // All tests share one parent record and compare its document count before/after, so they must not run in parallel
+  // (playwright.config.js sets fullyParallel: true with 5 workers).
+  test.describe.configure({ mode: 'serial' });
+
   // ---------- MF-1 .. MF-10: happy paths ----------
   test(tcTitle(c.fileAdd), tcDetails(c.fileAdd, MODULE), async ({ documentPage, page }, testInfo) => {
     const title = name('File');

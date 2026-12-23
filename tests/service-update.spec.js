@@ -6,7 +6,7 @@ const { tcDetails, tcTitle, applyAllureLabels, recordTestValues, recordUrl } = r
 
 /**
  * View & Edit Service (SERV). The sandbox UI calls a Service a "Deliverable": /Service/Edit/{id}.
- * Every test creates its own Deliverable on SERVICE_ACCOUNT_NAME (default "Test case factory") through Create Service,
+ * Every test creates its own Deliverable on SERVICE_ACCOUNT_NAME (default "Stratym Test case factory") through Create Service,
  * then works on /Service/Edit/{id}. Deliverables are NOT deleted. Runs in the "functional" project (no retries).
  *
  * Gaps the tests report (Skipped with the reason until the application catches up, then they run unchanged):

@@ -34,7 +34,7 @@ const { env } = require('../utils/testData');
  * shows "Not ready to start" or "Temporarily blocked". Change Workflow lists the OTHER compatible templates - never the
  * one already governing the Deliverable.
  *
- * Optional environment: SERVICE_ACCOUNT_NAME (account the Deliverables are created on, default "Test case factory").
+ * Optional environment: SERVICE_ACCOUNT_NAME (account the Deliverables are created on, default "Stratym Test case factory").
  */
 const MODULE = 'Materialize Workflow';
 
@@ -85,7 +85,7 @@ const SCENARIO = {
     deliverable: name('Lineage Deliverable'),
     keptStatus: 'In Progress',
   },
-  account: process.env.SERVICE_ACCOUNT_NAME || 'Test case factory',
+  account: process.env.SERVICE_ACCOUNT_NAME || 'Stratym Test case factory',
   stage: 'Planning',
 };
 

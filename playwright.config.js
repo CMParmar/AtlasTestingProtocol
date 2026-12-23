@@ -21,7 +21,7 @@ const AUTH_FILE = '.auth/user.json'; // written by tests/auth.setup.js
 //   reports/html            Playwright HTML report
 //   reports/allure-results  raw Allure data (npm run allure:generate -> reports/allure-report)
 //   reports/excel           dated Excel workbooks + history-store.json (needs reporters/excel-reporter.js)
-//   reports/artifacts       traces / screenshots / videos of failed tests
+//   reports/test-artifacts  traces / screenshots / videos of failed tests
 const modulesDir = 'reports/excel';
 const hasReporter = file => fs.existsSync(`${process.cwd()}/reporters/${file}`);
 
@@ -88,7 +88,7 @@ export default defineConfig({
   // To run one file in order on a single worker, add test.describe.configure({ mode: 'default' }) to it.
   workers: Number(process.env.WORKERS) || 5,
   fullyParallel: true,
-  outputDir: 'reports/artifacts',
+  outputDir: 'reports/test-artifacts',
   reporter: [
     ['list'],
     ['./reporters/bandwidth-reporter.js', { outputDir: 'reports/bandwidth' }],

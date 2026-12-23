@@ -282,19 +282,21 @@ test.describe('Write Conversation Message', () => {
   test(tcTitle(c.docReference), tcDetails(c.docReference, MODULE), async ({ conversationMessagePage: p, documentPage }, testInfo) => {
     await begin(c.docReference, testInfo);
     const msg = text('DocRef');
-    await documentPage.openParentDocuments();
-    const documentsBefore = await documentPage.getResultCount();
     await p.openConversation();
     await p.openDocumentSuggestions();
     await expect.poll(() => p.documentItems.count()).toBeGreaterThan(0);
-    const name = await p.chooseDocument(0);
-    await recordTestValues(testInfo, { 'Referenced document': name, 'Message text': msg, 'Documents before': documentsBefore });
+    // Other tests add documents to the parent in parallel, so the total changes: compare only the copies of this document.
+    // Count them in the suggestion list (documents of the parent) before choosing and sending.
+    const name = (await p.documentNames.first().innerText()).trim();
+    const copiesBefore = (await p.documentNames.allInnerTexts()).filter(n => n.trim() === name).length;
+    expect(await p.chooseDocument(0), 'the first suggestion is chosen').toBe(name);
+    await recordTestValues(testInfo, { 'Referenced document': name, 'Message text': msg, 'Copies of the document before': copiesBefore });
     await p.write(`${await p.getInputValue()}${msg}`);
     const id = await p.send();
     expect(id).not.toBeNull();
     await expect(p.cardText(id), 'the referenced document is shown').toContainText(name);
     await documentPage.openParentDocuments();
-    await expect.poll(() => documentPage.getResultCount(), { message: 'no document was created or removed' }).toBe(documentsBefore);
+    await expect.poll(() => documentPage.card(name).count(), { message: 'the referenced document was not copied or removed' }).toBe(copiesBefore);
   });
 
   // ================= MF-3: uploaded documents =================
@@ -318,7 +320,6 @@ test.describe('Write Conversation Message', () => {
     const msg = text('UploadFail');
     await recordTestValues(testInfo, { 'Message text': msg, 'File store': 'Blocked by the test' });
     await p.openConversation();
-    const before = await p.getMessageCount();
     await page.route(/amazonaws\.com/, route => route.abort('failed'));
     await p.attachFile(makeFile(`atlas-conv-fail-${Date.now()}.txt`));
     await p.write(msg);
@@ -327,8 +328,7 @@ test.describe('Write Conversation Message', () => {
     await expect(p.cards.filter({ hasText: msg }), 'message not listed').toHaveCount(0);
     await page.unroute(/amazonaws\.com/);
     await p.openConversation();
-    await expect(p.cards.filter({ hasText: msg }), 'nothing was saved').toHaveCount(0);
-    expect(await p.getMessageCount(), 'message count unchanged').toBe(before);
+    await expect(p.cards.filter({ hasText: msg }), 'nothing was saved').toHaveCount(0);   // own text, since other tests post to the same conversation in parallel
   });
 
   // ================= AF-1: reply =================

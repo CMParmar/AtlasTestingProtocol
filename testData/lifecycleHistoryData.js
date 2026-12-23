@@ -16,7 +16,7 @@ const { env } = require('../utils/testData');
  *   Work Item "Playwright LCH Work Item <tag>"       Not Started (create) -> In Progress -> On Hold -> Completed
  * NO CLEANUP: every record stays in the sandbox and is listed in the dated workbook.
  *
- * Optional environment: SERVICE_ACCOUNT_NAME (account of the records, default "Test case factory").
+ * Optional environment: SERVICE_ACCOUNT_NAME (account of the records, default "Stratym Test case factory").
  */
 const MODULE = 'Lifecycle History';
 
@@ -28,7 +28,7 @@ const name = label => `${kw} LCH ${label} ${tag}`;
 const ev = (group, type, state) => ({ group, type, state });
 
 const SCENARIO = {
-  account: process.env.SERVICE_ACCOUNT_NAME || 'Test case factory',
+  account: process.env.SERVICE_ACCOUNT_NAME || 'Stratym Test case factory',
   deliverableType: { serviceItemName: name('Deliverable Type'), description: `${kw} Deliverable Type for the lifecycle history tests`,
     accountName: 'Lifecycle Revenue', accountingId: `ACC-LCH-${tag.replace(/\D/g, '')}`, isTaxable: false, allowedBillingTypes: ['Fixed Price'],
     defaultBillingType: '', unitOfMeasure: 'Hour', typicalHours: '' },

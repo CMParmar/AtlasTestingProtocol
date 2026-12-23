@@ -215,7 +215,7 @@ const serviceItemUpdateCases = {
     { seed: seed('Delete Allowed') }),
   deleteBlocked: tc('TC_SIU_037', 'critical', 'Delete is blocked while a Deliverable uses the Deliverable Type',
     'Verify Delete on a Deliverable Type referenced by a Deliverable is refused with the SERV-3 message and the record stays visible and editable (AF-SoftDeleteBlocked, T8).',
-    `${EDIT} A Deliverable (created by the test on account "${process.env.SERVICE_ACCOUNT_NAME || 'Test case factory'}") uses it.`,
+    `${EDIT} A Deliverable (created by the test on account "${process.env.SERVICE_ACCOUNT_NAME || 'Stratym Test case factory'}") uses it.`,
     'Delete refused with a message; the record is still open, Active and offered by Add Deliverable.',
     { ...NEG, seed: seed('Delete Blocked', { allowedBillingTypes: [BILLING.fixed] }), deliverableName: `${kw} VU Delete Blocked Deliverable ${tag}`, stage: 'Planning' }),
 

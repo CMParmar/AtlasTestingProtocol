@@ -121,8 +121,22 @@ class TimeClockEditPage extends BasePage {
    * Creates a time entry of the signed-in user on the project (project-level Clock In, then Clock Out into its own past-day
    * slot) and returns { id, day }. Leaves the page on the project's Time Summary tab. A clock left running by an earlier
    * run is closed first.
+   *
+   * This is setup, so it is tried up to 3 times: the sandbox now and then answers Clock In / Out with an error or an empty
+   * reply, or serves a blank page. The last error is thrown.
    */
   async seedEntry(projectId) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.seedEntryOnce(projectId);
+      } catch (error) {
+        if (attempt >= 3 || this.page.isClosed()) throw error;
+        await this.page.waitForTimeout(5_000 * attempt);
+      }
+    }
+  }
+
+  async seedEntryOnce(projectId) {
     await this.gotoProject(projectId);
     // the header shows Clock In or (while a clock runs) Clock Out: wait for either, then close a clock left running
     await this.clockInButton(projectId).or(this.clockOutButton(projectId)).first().waitFor({ state: 'visible', timeout: 30_000 });

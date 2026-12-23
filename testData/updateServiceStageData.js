@@ -21,7 +21,7 @@ const { env } = require('../utils/testData');
  *     Default   Default Flow - stage on create = template default (Design) although the first step is Planning
  * NO CLEANUP: every record stays in the sandbox and is listed in the dated workbook.
  *
- * Optional environment: SERVICE_ACCOUNT_NAME (account the Deliverables are created on, default "Test case factory").
+ * Optional environment: SERVICE_ACCOUNT_NAME (account the Deliverables are created on, default "Stratym Test case factory").
  */
 const MODULE = 'Update Service Stage';
 
@@ -70,7 +70,7 @@ const DELIVERABLES = {
 };
 
 const SCENARIO = {
-  account: process.env.SERVICE_ACCOUNT_NAME || 'Test case factory',
+  account: process.env.SERVICE_ACCOUNT_NAME || 'Stratym Test case factory',
   deliverableType: { serviceItemName: name('Deliverable Type'), description: `${kw} Deliverable Type for the Update Service Stage tests`,
     accountName: 'Stage Revenue', accountingId: `ACC-USS-${tag.replace(/\D/g, '')}`, isTaxable: false, allowedBillingTypes: ['Fixed Price'],
     defaultBillingType: '', unitOfMeasure: 'Hour', typicalHours: '' },

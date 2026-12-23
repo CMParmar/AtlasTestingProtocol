@@ -88,6 +88,7 @@ const cases = {
     description: 'Verify HTML / script typed into Quick Search is treated as text.',
     condition: 'Search text <script>alert(1)</script>.',
     expected: 'No browser dialog, no server error; the search completes normally.',
+    defect: 'Quick Search text containing <script> is blocked by the server: no search runs and the user sees a raw IIS "Server Error - 404" page (GET /Search/QuickSearch answers 404). The script is not executed.',
   }),
   quickSql: tc(8, {
     type: 'Negative', severity: 'critical', name: 'Quick Search with SQL injection text',

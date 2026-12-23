@@ -43,6 +43,9 @@ const DATA = {
   maxEnd: '12:00',
   
   overMaxEnd: '12:01',
+  // A 12 hour window would overlap other entries of the user, and the server then reports the overlap instead. Seeded entries are
+  // 30 - 5030 days old (clockOutRunning), so the 12 hour cases move to an older day.
+  longWindowDay: daysAgo(5100 + Math.floor(Math.random() * 3900)),
   minStart: '00:10',
   minEnd: '00:11',
   

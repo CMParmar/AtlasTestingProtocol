@@ -105,6 +105,12 @@ class ConversationMessagePage extends BasePage {
   async openMentionSuggestions(query = '') {
     await this.typeKeys(`@${query}`);
     await this.mentionSuggestions.waitFor({ state: 'visible' });
+    await this.settleSuggestions();
+  }
+
+  /** Each typed key triggers a search; a late response reopens the list after a choice was made. Wait for them to finish. */
+  async settleSuggestions() {
+    await this.page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {});
   }
 
   /** Chooses a suggestion by its visible name (person name, "@followers" or "@doc"). */
@@ -116,6 +122,7 @@ class ConversationMessagePage extends BasePage {
   async openDocumentSuggestions(query = '') {
     await this.typeKeys(query ? `@doc ${query}` : '@doc ');
     await this.documentSuggestions.waitFor({ state: 'visible' });
+    await this.settleSuggestions();
   }
 
   /** Chooses the document suggestion at `index`; returns its name. */
@@ -150,6 +157,9 @@ class ConversationMessagePage extends BasePage {
   /** Clicks Send and waits until the new message is listed; returns its message id (null when nothing new appeared in time). */
   async send(timeout = SEND_TIMEOUT) {
     const before = await this.messageIds();
+    // Other tests post to the same conversation in parallel, so "a new card" may be someone else's message.
+    // Remember the tail of what is typed (mentions render as links, directives may be stripped) and look for it.
+    const tail = (await this.input.inputValue()).replace(/\s+/g, ' ').trim().slice(-20);
     await this.click(this.sendButton);
     const appeared = await this.page.waitForFunction(
       ids => [...document.querySelectorAll('#slideOutPanel .message-card')].some(e => !ids.includes(e.getAttribute('data-message-id'))),
@@ -157,7 +167,15 @@ class ConversationMessagePage extends BasePage {
     ).then(() => true).catch(() => false);
     if (!appeared) return null;
     await this.sendingIndicator.waitFor({ state: 'hidden', timeout }).catch(() => {});
-    return (await this.messageIds()).find(id => !before.includes(id)) || null;
+    const ownId = tail ? await this.page.waitForFunction(
+      ([ids, t]) => {
+        const own = [...document.querySelectorAll('#slideOutPanel .message-card')]
+          .find(e => !ids.includes(e.getAttribute('data-message-id')) && e.textContent.replace(/\s+/g, ' ').includes(t));
+        return own ? own.getAttribute('data-message-id') : null;
+      },
+      [before, tail], { timeout: 5_000 },
+    ).then(h => h.jsonValue()).catch(() => null) : null;
+    return ownId || (await this.messageIds()).find(id => !before.includes(id)) || null;
   }
 
   /** write() + send(): returns the id of the posted message. */

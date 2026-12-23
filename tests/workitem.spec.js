@@ -317,7 +317,8 @@ test.describe('Work Item - Edit Work Item (62277 MF-3)', () => {
     expect(audit, 'Name change audited').toMatch(new RegExp(`WorkItemName\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+${newName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     expect(audit, 'Estimated hours change audited').toMatch(new RegExp(`EstimatedHours\\s+${d.estimatedHours}\\S*\\s+${d.newHours}`));
     // user menu reads "<initials> <First> <Last> <role>"
-    const fullName = (await me(wp.page)).split(' ').slice(1, 3).join(' ');
+    // the initials are only shown when the user has no profile picture
+    const fullName = (await me(wp.page)).replace(/^[A-Z]{2}\s+/, '').split(' ').slice(0, 2).join(' ');
     expect(audit, 'Changed by the signed-in user').toContain(`changed by ${fullName}`);
   });
 
@@ -698,8 +699,8 @@ test.describe('Work Item - Personal Reminder (62277 MF-2)', () => {
 
 /**
  * Use case 62277 View & Edit Work Item - MF-10 soft delete and MF-11 restore.
- * Work Item page: Actions -> Delete Work Item -> "Delete Work Item?" (#btnSoftDeleteConfirm); the deleted record shows
- * "This work item was deleted on ..." with Restore this Work item (.btn-restore -> #btnRestoreConfirm).
+ * Work Item page: Actions -> Archive (no confirmation); the archived record shows
+ * "This work item was archived on ..." with Restore (#btnArchiveRestore, no confirmation).
  * One Deliverable is created for this file (beforeAll); every test creates its own work item on it.
  * The work items stay soft deleted or restored in the sandbox (NO CLEANUP).
  */
@@ -720,7 +721,7 @@ test.describe('Work Item - Soft Delete and Restore (62277 MF-10, MF-11)', () => 
 
   async function expectDeleted(wp) {
     expect(await wp.deletedBanner(), 'Deleted banner').toMatch(MESSAGES.deleted);
-    expect(await wp.headerStatus(), 'Status badge').toBe('Deleted');
+    expect(await wp.headerStatus(), 'Status badge').toBe('Archived');
     for (const [what, control] of [['Name', wp.name], ['Due Date', wp.dueDate], ['Estimated Hours', wp.estimatedHours]]) {
       await expect(control, `${what} read-only`).toBeDisabled();
     }
@@ -750,17 +751,8 @@ test.describe('Work Item - Soft Delete and Restore (62277 MF-10, MF-11)', () => 
     await expect(wp.rowById(id), 'Not listed after the delete').toHaveCount(0);
   });
 
-  test(tcTitle(c.deleteGoBack), tcDetails(c.deleteGoBack, MODULE), async ({ workItemEditPage: wp }, testInfo) => {
-    const { id } = await start(wp, testInfo, c.deleteGoBack);
-    await wp.gotoWorkItem(id);
-    await wp.actions.click();
-    await wp.deleteItem.click();
-    await expect(wp.deleteConfirm).toBeVisible();
-    await wp.page.locator('.modal.show [data-bs-dismiss="modal"]').filter({ visible: true }).first().click();
-    await expect(wp.deleteConfirm).toBeHidden();
-    await wp.gotoWorkItem(id);
-    expect(await wp.deletedBanner(), 'Not deleted').toBe('');
-    expect(await wp.headerStatus()).toBe(STATUS.notStarted);
+  test.skip(tcTitle(c.deleteGoBack), tcDetails(c.deleteGoBack, MODULE), async () => {
+    // the app now archives at once, with no confirmation dialog to go back from
   });
 
   test(tcTitle(c.restore), tcDetails(c.restore, MODULE), async ({ workItemEditPage: wp }, testInfo) => {
@@ -768,7 +760,7 @@ test.describe('Work Item - Soft Delete and Restore (62277 MF-10, MF-11)', () => 
     await wp.gotoWorkItem(id);
     await wp.softDelete();
     await wp.restore();
-    await expect(wp.page.locator('body'), 'Restore confirmation').toContainText(MESSAGES.saved);
+    // Restore shows no confirmation message: the page just reloads without the archived banner
     expect(await wp.deletedBanner(), 'No deleted banner').toBe('');
     expect(await wp.headerStatus(), 'Status before the delete').toBe(STATUS.notStarted);
     await expect(wp.name, 'Editable again').toBeEnabled();

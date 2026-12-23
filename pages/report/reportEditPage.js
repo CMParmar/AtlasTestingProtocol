@@ -294,9 +294,22 @@ class ReportEditPage extends BasePage {
     return this.cards();
   }
 
-  /** Publishes the version that is displayed (header Publish Report on a draft or an Unpublished version). Returns the alert. */
+  /**
+   * Presses Publish for the version that is displayed: the header button when the page has one, otherwise the Publish
+   * button of the "Viewing now" card (All Versions tab).
+   */
+  async pressPublishDisplayed() {
+    if (await this.headerPublish.isVisible()) {
+      await this.headerPublish.click();
+      return;
+    }
+    await this.openTab('All Versions');
+    await this.versionCards.filter({ hasText: /Viewing now/i }).locator('.btn-publish-version').click();
+  }
+
+  /** Publishes the version that is displayed (a draft or an Unpublished version). Returns the alert. */
   async publishDisplayed() {
-    await this.headerPublish.click();
+    await this.pressPublishDisplayed();
     const info = await this.modalInfo(this.publishDraftModal);
     const [response] = await Promise.all([
       this.page.waitForResponse(r => r.request().method() === 'POST' && /\/Report\/Publish\/\d+/i.test(r.url()), { timeout: 60_000 }),
@@ -309,8 +322,11 @@ class ReportEditPage extends BasePage {
 
   /** Edit on a version (the header command when `number` is omitted). Returns the opened "Edit version n?" pop-up. */
   async openCreateDraft(number) {
-    if (number === undefined) {
+    if (number === undefined && await this.headerEdit.isVisible()) {
       await this.headerEdit.click();
+    } else if (number === undefined) {
+      await this.openTab('All Versions');
+      await this.versionCards.locator('.btn-create-draft').first().click();
     } else {
       await this.openTab('All Versions');
       await this.card(number).locator('.btn-create-draft').click();

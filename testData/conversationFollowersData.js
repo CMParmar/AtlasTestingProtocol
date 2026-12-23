@@ -13,7 +13,7 @@ const { env } = require('../utils/testData');
  *     after unfollowing).
  * NO CLEANUP: the project and its ConversationFollow records stay in the sandbox and are listed in the dated workbook.
  *
- * Optional environment: SERVICE_ACCOUNT_NAME (account of the project, default "Test case factory"),
+ * Optional environment: SERVICE_ACCOUNT_NAME (account of the project, default "Stratym Test case factory"),
  * FOLLOWER_A / FOLLOWER_B / FOLLOWER_C / FOLLOWER_D (other participants to add, by display name).
  */
 const MODULE = 'Conversation Followers';
@@ -53,7 +53,7 @@ const TEXT = {
 const INVALID = { conversationId: 999999999, participantId: 999999999 };
 
 const SCENARIO = {
-  account: process.env.SERVICE_ACCOUNT_NAME || 'Test case factory',
+  account: process.env.SERVICE_ACCOUNT_NAME || 'Stratym Test case factory',
   project: { projectName: `${kw} CVF Project ${tag}` },
 };
 

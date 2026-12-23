@@ -4,7 +4,7 @@ const { ITEMS } = require('./serviceData');
 /**
  * Use case 62477 - Complete Service (module SERV; the sandbox UI calls a Service a "Deliverable").
  * Test-case ids are the use case's "Additional Test Cases" (TC-1 .. TC-12, section 13*).
- * Every test creates its own Deliverable on SERVICE_ACCOUNT_NAME (default "Test case factory") so tests never depend on each other.
+ * Every test creates its own Deliverable on SERVICE_ACCOUNT_NAME (default "Stratym Test case factory") so tests never depend on each other.
  * Names carry keyword + run tag so every run is unique.
  *
  * The sandbox has no "Complete Service" command: the terminal status "Completed" is chosen in the Status dropdown and Save

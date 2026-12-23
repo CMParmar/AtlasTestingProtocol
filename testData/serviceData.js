@@ -7,8 +7,8 @@ const { env } = require('../utils/testData');
  * Names carry keyword + run tag so every run is unique.
  *
  * Environment (all optional):
- *   SERVICE_ACCOUNT_NAME   Account the Deliverables are created on        (default "Test case factory")
- *   SERVICE_OTHER_ACCOUNT  A second account that has projects              (default "Administration")
+ *   SERVICE_ACCOUNT_NAME   Account the Deliverables are created on        (default "Stratym Test case factory")
+ *   SERVICE_OTHER_ACCOUNT  A second account that has projects              (default "Xeo Administration")
  */
 const MODULE = 'Service';
 
@@ -18,22 +18,22 @@ const name = label => `${kw} ${label} Deliverable ${tag}`;
 
 /** Accounts the suite works on, resolved by name from the Account selector (see utils/serviceAccount.js). */
 const ACCOUNTS = {
-  main: process.env.SERVICE_ACCOUNT_NAME || 'Test case factory',
-  other: process.env.SERVICE_OTHER_ACCOUNT || 'Administration',
+  main: process.env.SERVICE_ACCOUNT_NAME || 'Stratym Test case factory',
+  other: process.env.SERVICE_OTHER_ACCOUNT || 'Xeo Administration',
 };
 
 /**
  * Deliverable Types (Service Items) in the sandbox and what each one applies (observed on the Create form):
  *   AI Agent     default template "AI Agent Delivery" -> stage locked to the template's stage, Time & Material, 21 h
  *   Requirement  3 templates, default "Software Delivery"; billing Non-billable / Time & Material / Custom Bid
- *   Automation   one template, NOT the default -> nothing pre-selected; Fixed Price, 4 h
- *   Support      Time & Material, 2.25 h (differs from Automation, used to check AF-4)
+ *   Custom Automation  one template, NOT the default -> nothing pre-selected; Fixed Price, 4 h
+ *   Support      Time & Material, 2.25 h (differs from Custom Automation, used to check AF-4)
  *   Method       only Non-billable is allowed
  */
 const ITEMS = {
   withDefaultTemplate: { name: 'AI Agent', billingType: 'Time & Material', hours: '21', templateName: 'AI Agent Delivery', stage: 'Planning' },
   multiTemplate: { name: 'Requirement', defaultTemplate: 'Software Delivery' },
-  noDefaultTemplate: { name: 'Automation', billingType: 'Fixed Price', hours: '4', templateName: 'Automation Delivery' },
+  noDefaultTemplate: { name: 'Custom Automation', billingType: 'Fixed Price', hours: '4', templateName: 'Automation Delivery' },
   other: { name: 'Support', billingType: 'Time & Material', hours: '2.25' },
   onlyNonBillable: { name: 'Method', billingTypes: ['Non-billable'] },
 };

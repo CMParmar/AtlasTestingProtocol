@@ -13,7 +13,7 @@ const SAVE_DRAWER = /\/WorkItem\/AddEditWorkItem/i;
  *    tabs: #pane-details, #pane-timesummary, #pane-history, #pane-audit
  *    form #form-workitem (POST /WorkItem/Edit/{id}): #WorkItemName, #AssignedPersonIDF, #WorkItemStatusIDF, #Description,
  *      #DueDate, #CompletedDateAtUtc (disabled, system set), #EstimatedHours, Save #SaveWorkItem, Cancel (a.action-btn)
- *    Actions (#actionsDropdown) -> Delete Work Item (#workItemSoftDelete) -> confirmation #btnSoftDeleteConfirm
+ *    Actions (#actionsDropdown) -> Archive (#ddlActionArchive), no confirmation; restore with #btnArchiveRestore, no confirmation
  *    deleted record: banner "This work item was deleted on ..." with Restore (.btn-restore) -> #btnRestoreConfirm;
  *      every field disabled, no Save, status badge "Deleted"
  *    Time Summary: three tiles (Estimated Hours / My Hours / Actual Hours) and #workitem-time-entries-table
@@ -47,10 +47,9 @@ class WorkItemEditPage extends WorkItemsPage {
     this.clockIn = page.locator('main a.clock-in[data-clockin-workitemid]');
     this.clockOut = page.locator('main a.clockout-stop');
     this.actions = page.locator('main #actionsDropdown');
-    this.deleteItem = page.locator('#workItemSoftDelete');
-    this.deleteConfirm = page.locator('#btnSoftDeleteConfirm');
+    this.deleteItem = page.locator('#ddlActionArchive');
     this.restoreButton = page.locator('main .btn-restore');
-    this.restoreConfirm = page.locator('#btnRestoreConfirm');
+    this.archivedBanner = page.locator('.js-archived-banner');
     this.accountHeaderLink = page.locator('main a[href^="/Account/Edit/"]').first();
     this.projectHeaderLink = page.locator('main a[href^="/Project/Edit/"]').first();
     this.deliverableLink = page.locator('main a[href^="/Service/Edit/"]').first();
@@ -90,11 +89,14 @@ class WorkItemEditPage extends WorkItemsPage {
   async createWorkItem(serviceId, fields) {
     await this.openWorkItems(serviceId);
     const f = this.workItemForm;
-    // the + Work Item button does nothing until the tab's scripts are ready: click until the drawer opens
+    // the + Work Item button does nothing until the tab's scripts are ready: click until the drawer opens. When the page
+    // loaded without its scripts, clicking never helps, so it is loaded again after two failed clicks.
+    let clicks = 0;
     await expect(async () => {
+      if (++clicks > 2 && !(await f.locator('#WorkItemName').isVisible())) await this.openWorkItems(serviceId);
       if (!(await f.locator('#WorkItemName').isVisible())) await this.page.locator('#pane-workitems button[onclick*="CreateWorkItem"]').click({ timeout: 5_000 });
       await expect(f.locator('#WorkItemName'), 'Create work item drawer').toBeVisible({ timeout: 5_000 });
-    }).toPass({ timeout: 45_000, intervals: [1_000] });
+    }).toPass({ timeout: 75_000, intervals: [1_000] });
     await this.page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
     if (fields.role) await f.locator('#StaffRoleIDF').selectOption({ label: fields.role }, { force: true });
     else await f.locator('#StaffRoleIDF').selectOption({ index: 1 }, { force: true });
@@ -276,46 +278,33 @@ class WorkItemEditPage extends WorkItemsPage {
   }
 
   // ================================================================== soft delete / restore
+  // The app calls this "Archive". Neither Archive nor Restore asks for confirmation: each posts and reloads the page.
   async softDelete() {
     await this.actions.click();
-    await this.deleteItem.click();
-    await this.confirmAndPost(this.deleteConfirm, /\/WorkItem\/Delete\/\d+/i, 'Delete Work Item');
+    await this.postAndReload(this.deleteItem, /\/WorkItem\/ArchiveFromEdit/i, 'Archive Work Item');
+    await expect(this.archivedBanner, 'archived banner').toBeVisible({ timeout: 60_000 });
   }
 
   async restore() {
-    // right after the delete redirect the page ignores the restore confirmation (no POST); a fresh load restores normally
     await this.page.reload({ waitUntil: 'load' });
     await this.page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
-    await this.restoreButton.click();
-    await this.confirmAndPost(this.restoreConfirm, /\/WorkItem\/Restore\/\d+/i, 'Restore Work Item');
+    await this.postAndReload(this.restoreButton, /\/WorkItem\/RestoreFromEdit/i, 'Restore Work Item');
+    await expect(this.archivedBanner, 'archived banner gone').toHaveCount(0, { timeout: 60_000 });
   }
 
-  /**
-   * Presses a confirmation button that submits a form (full page POST + redirect). The dialog fades in, so a click during
-   * the animation can be lost: clicks until the POST is sent, without waiting on the navigation inside the click.
-   */
-  async confirmAndPost(button, urlPattern, what) {
-    await expect(button, `${what} confirmation`).toBeVisible({ timeout: 10_000 });
-    let posted = false;
-    const onRequest = r => { if (r.method() === 'POST' && urlPattern.test(r.url())) posted = true; };
-    this.page.on('request', onRequest);
-    try {
-      await expect(async () => {
-        if (!posted) await button.click({ timeout: 3_000, noWaitAfter: true }).catch(() => {});
-        expect(posted, `${what} posted`).toBe(true);
-      }).toPass({ timeout: 30_000, intervals: [1_000] });
-    } finally {
-      this.page.off('request', onRequest);
-    }
-    await this.page.waitForURL(/\/WorkItem\/Edit\/\d+/i, { timeout: 60_000, waitUntil: 'load' }).catch(() => {});
+  /** Clicks a command that posts by script and then reloads the page. */
+  async postAndReload(command, urlPattern, what) {
+    const [response] = await Promise.all([
+      this.page.waitForResponse(r => r.request().method() === 'POST' && urlPattern.test(r.url()), { timeout: 30_000 }),
+      command.click(),
+    ]);
+    expect(response.status(), `${what} accepted`).toBeLessThan(400);
     await this.page.waitForLoadState('load');
     await this.page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
-    await expect(button, `${what} dialog closed`).toBeHidden({ timeout: 30_000 });
   }
 
   async deletedBanner() {
-    const banner = this.page.locator('main').getByText(/This work item was deleted on/i).first();
-    return (await banner.count()) ? (await banner.innerText()).replace(/\s+/g, ' ').trim() : '';
+    return (await this.archivedBanner.count()) ? (await this.archivedBanner.innerText()).replace(/\s+/g, ' ').trim() : '';
   }
 
   // ================================================================== clock (62509 / 62510)

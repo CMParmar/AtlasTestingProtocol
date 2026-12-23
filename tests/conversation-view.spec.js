@@ -50,10 +50,28 @@ function makeFile(fileName, content = 'Atlas view conversation test') {
 const desc = ids => [...ids].sort((a, b) => b - a);
 
 /**
+ * Runs a setup step again (once) when the app answered it with "Failed to load conversation", which the sandbox does now and
+ * then. Any other failure is thrown as it is. Only for setup: a test that checks loading must see the error.
+ */
+async function retryOnLoadError(p, setup) {
+  try {
+    return await setup();
+  } catch (e) {
+    if (!(await p.page.getByText(/failed to load conversation/i).first().isVisible())) throw e;
+    test.info().annotations.push({ type: 'Retry', description: 'Setup repeated after "Failed to load conversation"' });
+    return setup();
+  }
+}
+
+/**
  * Opens the Conversation and brings it to a known state: at least `min` messages, nothing pinned, everything read.
  * Returns the message ids (unsorted).
  */
-async function reset(p, { min = 3, unpin = true, read = true } = {}) {
+async function reset(p, options) {
+  return retryOnLoadError(p, () => prepare(p, options));
+}
+
+async function prepare(p, { min = 3, unpin = true, read = true } = {}) {
   await p.openConversation();
   await p.ensureMessages(min, text('seed'));
   if (unpin) {
@@ -91,7 +109,11 @@ async function serverCard(p, messageId) {
  * Opens the Conversation and brings the user to the wanted star and follow state; returns the follower count in that state.
  * Order matters: starring follows implicitly, so the star is set first and the follow state last.
  */
-async function startAs(p, { star, follow }) {
+async function startAs(p, state) {
+  return retryOnLoadError(p, () => prepareAs(p, state));
+}
+
+async function prepareAs(p, { star, follow }) {
   await p.openConversation();
   if ((await p.isStarred()) !== star) {
     await p.setStarred(star);
@@ -107,7 +129,9 @@ async function startAs(p, { star, follow }) {
 }
 
 test.describe('View Conversation', () => {
-  test.describe.configure({ mode: 'default', timeout: 420_000 });   // one worker, in order; the panel is slow on the sandbox
+  // In order, never in parallel: the tests change the read / follow / star / pin state of ONE shared Conversation
+  // (playwright.config.js has fullyParallel: true, which 'default' would follow). The panel is slow on the sandbox.
+  test.describe.configure({ mode: 'serial', timeout: 420_000 });
 
   // ================= MF-1: open =================
   test(tcTitle(c.conversationLoads), tcDetails(c.conversationLoads, MODULE), async ({ conversationViewPage: p, page }, testInfo) => {

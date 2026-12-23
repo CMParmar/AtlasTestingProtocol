@@ -172,11 +172,12 @@ test.describe('Message Search - Conversation Message Search Configuration (62151
     const payload = '<script>alert(1)</script>';
     const dialogs = [];
     page.on('dialog', async d => { dialogs.push(d.message()); await d.dismiss(); });
-    const res = await quickSearch(p, payload);
-    await recordTestValues(testInfo, { search: payload, Results: res.total });
-    expectOk(res);
+    const res = await p.quickSearchIfRuns(payload);
     await page.waitForTimeout(1_000);
+    await recordTestValues(testInfo, { search: payload, Results: res ? res.total : 'no search ran' });
     expect(dialogs, 'DEFECT: script in the search text was executed').toEqual([]);
+    expect(res, 'DEFECT: Quick Search with a script tag did not run (server error page)').not.toBeNull();
+    expectOk(res);
     expect(await page.locator('main').innerText(), 'no server error shown').not.toMatch(MESSAGES.serverError);
     expect(res.rows.filter(r => !msgText(r).includes(payload)).map(msgId), 'only literal matches').toEqual([]);
   });

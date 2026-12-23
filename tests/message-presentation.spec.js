@@ -74,7 +74,7 @@ test.describe('Message Presentation Standard (62727)', () => {
 
   test(tcTitle(c.publishModal), tcDetails(c.publishModal, MODULE), async ({ messagePresentationPage: mp }, testInfo) => {
     await start(mp, testInfo, c.publishModal);
-    await mp.headerPublish.click();
+    await mp.pressPublishDisplayed();
     const info = await mp.dialogInfo(mp.publishDraftModal);
     expectModalShape(info, { primary: /publish|continue|confirm|yes/i });
     expect(await mp.modalCount(), 'one dialog').toBe(1);
