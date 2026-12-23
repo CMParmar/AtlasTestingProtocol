@@ -25,7 +25,7 @@ class ProjectPage extends BasePage {
     this.templateVersion = page.locator('#AuthoritativeProjectTemplateVersionIDF');
     this.projectCode = page.locator('#ProjectCode');
     this.description = page.locator('#Description');
-    this.billingType = page.locator('#BillingTypeIDF');
+    this.billingType = page.locator('#DefaultBillingTypeIDF, #BillingTypeIDF');
     this.estimatedHours = page.locator('#EstimatedHours');
     this.scheduledStart = page.locator('#ScheduledStartDate');
     this.dueDate = page.locator('#DueDate');

@@ -62,7 +62,8 @@ class PhoneDrawer {
 
   typeOption(type) {
     // radios are visually hidden Bootstrap .btn-check inputs - click their label
-    return this.page.locator(`label[for="slideout_new_phone_phoneType_${type.toLowerCase()}"]`);
+    // the radio ids are numbered (_1.._4), so the label is picked by its text
+    return this.page.locator('label[for^="slideout_new_phone_phoneType_"]').filter({ hasText: new RegExp(`^\\s*${type}\\s*$`, 'i') });
   }
 
   /** Text of the phone as copied back to the main form ("+1 2025550143"). */

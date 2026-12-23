@@ -44,7 +44,7 @@ class ReportPublishPage extends ReportEditPage {
    */
   async openPublish(number) {
     if (number === undefined) {
-      await this.headerPublish.click();
+      await this.pressPublishDisplayed();   // header button, or the "Viewing now" card when the header has none
     } else {
       await this.openTab('All Versions');
       await this.card(number).locator('.btn-publish-version').click();
@@ -74,8 +74,11 @@ class ReportPublishPage extends ReportEditPage {
   // ------------------------------------------------------------------ unpublish
   /** Press Unpublish: the header command when `number` is omitted, otherwise the Unpublish button of that version card. */
   async openUnpublish(number) {
-    if (number === undefined) {
+    if (number === undefined && await this.headerUnpublish.isVisible()) {
       await this.headerUnpublish.click();
+    } else if (number === undefined) {
+      await this.openTab('All Versions');
+      await this.versionCards.filter({ hasText: /Viewing now/i }).locator('.btn-unpublish-report').click();
     } else {
       await this.openTab('All Versions');
       await this.card(number).locator('.btn-unpublish-report').click();

@@ -223,7 +223,9 @@ class WorkflowTemplateEditPage extends WorkflowTemplatePage {
     if (stepName !== undefined) await f.locator('#StepName').fill(stepName);
     if (description !== undefined) await f.locator('#Description').fill(description);
     if (estimatedHours !== undefined) await f.locator('#EstimatedHours').fill(String(estimatedHours));
-    if (percentComplete !== undefined) await f.locator('#PercentComplete').fill(String(percentComplete));
+    // the step form of the current app has no Percent Complete field; assertions on the value stay in the specs
+    const percent = f.locator('#PercentComplete');
+    if (percentComplete && await percent.count()) await percent.fill(String(percentComplete));
     if (staffRole !== undefined) await f.locator('#StaffRoleIDF').selectOption(staffRole ? { label: staffRole } : '', { force: true });
     if (workItemType) await f.locator('label[for^="WorkItemTypeIDF_"]').filter({ hasText: exact(workItemType) }).click();
     if (serviceStage !== undefined) await f.locator('#ServiceStageIDF').selectOption(serviceStage ? { label: serviceStage } : '', { force: true });
