@@ -10,11 +10,14 @@
 const { expect } = require('@playwright/test');
 const { waitForVisible, waitForHidden, isVisibleWithin } = require('../utils/waitHelpers');
 const { TIMEOUTS } = require('../utils/constants');
+const { installSafeClick } = require('../utils/safeClick');
 
 class BasePage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
+    // also covers pages opened in beforeAll / seed helpers, which never pass through the page fixture
+    installSafeClick(page);
 
     // ---- Common locators (shared across the whole app) ---------------
     // TODO: signed-in indicator, e.g. a user-menu icon.

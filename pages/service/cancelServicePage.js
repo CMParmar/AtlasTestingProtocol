@@ -79,13 +79,33 @@ class CancelServicePage extends ServiceEditPage {
   /** MF-2: confirms the open dialog (optionally with a reason); waits for the post-back and the reloaded page. Returns the HTTP status. */
   async confirmCancel(reason) {
     if (reason !== undefined && reason !== null) await this.cancelReason.fill(reason);
-    const [response] = await Promise.all([
-      this.page.waitForResponse(r => r.request().method() === 'POST' && EDIT.test(r.url()), { timeout: 30_000 }),
-      this.cancelConfirm.click(),
-    ]);
+    // On the slow CI runner a click made while the dialog is still fading in is ignored: click again, but only while
+    // no post-back has been sent, so the Deliverable is never submitted twice.
+    let sent = false;
+    const onRequest = r => { if (r.method() === 'POST' && EDIT.test(r.url())) sent = true; };
+    this.page.on('request', onRequest);
+    const answered = this.page.waitForResponse(r => r.request().method() === 'POST' && EDIT.test(r.url()), { timeout: 60_000 });
+    answered.catch(() => {});
+    let response;
+    try {
+      for (let attempt = 0; attempt < 3 && !sent; attempt++) {
+        await this.cancelConfirm.click();
+        await this.page.waitForTimeout(3_000);
+      }
+      response = await answered;
+    } finally {
+      this.page.off('request', onRequest);
+    }
     await this.page.waitForLoadState('load');
     await this.page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
     return response.status();
+  }
+
+  /** Ends the signed-in user's running clock without leaving a time entry. */
+  async discardRunningClock() {
+    const headers = { 'X-Requested-With': 'XMLHttpRequest' };
+    const body = await (await this.page.request.get('/TimeClock/GetActiveTimeClock', { headers })).json();
+    if (body.data) await this.page.request.post(`/TimeClock/CancelClockIn?timeClockId=${body.data.timeClockId}`, { headers: { RequestType: 'AJAX' } });
   }
 
   /** MF-1 + MF-2 in one go. */

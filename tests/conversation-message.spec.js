@@ -320,7 +320,11 @@ test.describe('Write Conversation Message', () => {
     const msg = text('UploadFail');
     await recordTestValues(testInfo, { 'Message text': msg, 'File store': 'Blocked by the test' });
     await p.openConversation();
-    await page.route(/amazonaws\.com/, route => route.abort('failed'));
+    // fail the upload after a delay, so Send is always pressed while the upload is still running (not after its error)
+    await page.route(/amazonaws\.com/, async route => {
+      await new Promise(resolve => setTimeout(resolve, 5_000));
+      await route.abort('failed');
+    });
     await p.attachFile(makeFile(`atlas-conv-fail-${Date.now()}.txt`));
     await p.write(msg);
     await p.sendButton.click({ timeout: 5_000 }).catch(() => {});   // the app may already block the send

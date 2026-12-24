@@ -112,6 +112,8 @@ jobs:
         BW_LABEL: ${{ matrix.name }}
         TESTS: ${{ matrix.tests }}
         GREP: ${{ inputs.grep }}
+        # The sandbox user works in India time; the runner is UTC, which shifts clock times by 5.5 hours.
+        TZ: Asia/Kolkata
         BASE_URL: ${{ secrets.BASE_URL }}
         USER_EMAIL: ${{ secrets.USER_EMAIL }}
         USER_PASSWORD: ${{ secrets.USER_PASSWORD }}

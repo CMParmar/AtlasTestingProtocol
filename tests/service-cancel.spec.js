@@ -96,9 +96,18 @@ test.describe('Service - Cancel Service', () => {
     // one clock per user: the tests that start / try a clock run in order on one worker
     test.describe.configure({ mode: 'default' });
 
+    // A failed test must not leave its clock running: a user has one clock, so the later time clock tests would fail.
+    // Set only after skipIfClockRunning passed, so a clock of other work is never touched.
+    let ownsClock = false;
+    test.afterEach(async ({ cancelServicePage: sp }) => {
+      if (ownsClock) await sp.discardRunningClock().catch(() => {});
+      ownsClock = false;
+    });
+
     test(tcTitle(c.oneClock), tcDetails(c.oneClock, MODULE), async ({ cancelServicePage: sp }, testInfo) => {
       await seedService(sp, testInfo, c.oneClock);
       await skipIfClockRunning(sp);
+      ownsClock = true;
       await sp.openWorkItems();
       const workItemId = await test.step('Clock in on the first work item', () => sp.clockInFirstWorkItem());
       expect(await sp.clockRunsOnService(), 'The clock is running before the cancellation').toBe(true);
@@ -118,6 +127,7 @@ test.describe('Service - Cancel Service', () => {
       test.setTimeout(240_000);
       await seedService(sp, testInfo, c.continueAnyway);
       await skipIfClockRunning(sp);
+      ownsClock = true;
       await sp.cancelService();
       await expectCanceled(sp);
       await sp.openWorkItems();

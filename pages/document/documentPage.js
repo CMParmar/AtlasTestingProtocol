@@ -13,6 +13,7 @@
 // The parent's Audit tab (#pane-audit, ".audit-group" blocks) records the new document.
 // No assertions here -- methods act or return values; specs assert.
 
+const { expect } = require('@playwright/test');
 const { BasePage } = require('../basePage');
 const { DOCUMENT } = require('../../utils/constants');
 
@@ -353,14 +354,21 @@ class DocumentPage extends BasePage {
   /** Confirms the soft delete and waits for the list to refresh. */
   async confirmDelete() {
     const listRefreshed = this.page.waitForResponse(r => /\/Documents\/GetDocumentList/i.test(r.url()), { timeout: 30_000 }).catch(() => null);
-    await this.confirmDeleteButton.click();
+    await this.clickUntilClosed(this.confirmDeleteButton);
     await listRefreshed;
     await this.confirmModal.waitFor({ state: 'hidden' }).catch(() => {});
   }
 
   async cancelDelete() {
-    await this.goBackButton.click();
-    await this.confirmModal.waitFor({ state: 'hidden' });
+    await this.clickUntilClosed(this.goBackButton);
+  }
+
+  /** On the slow CI runner a click made while the dialog is still fading in is ignored: click again until it closes. */
+  async clickUntilClosed(button) {
+    await expect(async () => {
+      if (await button.isVisible()) await button.click({ timeout: 5_000 });
+      await this.confirmModal.waitFor({ state: 'hidden', timeout: 5_000 });
+    }).toPass({ timeout: 30_000 });
   }
 
   async deleteDocument(title) {

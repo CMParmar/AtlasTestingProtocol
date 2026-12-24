@@ -736,11 +736,13 @@ async function dataTableSearch(page, boxSelector) {
   const box = page.locator(boxSelector).first();
   const rows = page.locator('table tbody').first();
   await expect(rows).toBeVisible();
-  const before = (await rows.innerText()).trim();
+  // Only the first column is compared: tag cells re-collapse to "+N more" after a redraw, so the full row text can differ.
+  const names = async () => (await rows.locator('tr > td:first-child').allInnerTexts()).map(t => t.trim()).join('\n');
+  const before = await names();
   await box.fill(`zzzqq${UNIQ}`);
-  await expect.poll(async () => (await rows.innerText()).trim(), { message: 'nonsense search text changes the rows' }).not.toBe(before);
+  await expect.poll(names, { message: 'nonsense search text changes the rows' }).not.toBe(before);
   await box.fill('');
-  await expect.poll(async () => (await rows.innerText()).trim(), { message: 'clearing the search brings the rows back' }).toBe(before);
+  await expect.poll(names, { message: 'clearing the search brings the rows back' }).toBe(before);
 }
 
 async function signedOutRedirects(browser, baseURL, pathname) {
