@@ -114,7 +114,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
 
   // ================= 1. Quick Search =================
 
-  test(tcTitle(c.quickScope), tcDetails(c.quickScope, MODULE), async ({ personSearchPage: p, page }, testInfo) => {
+  test(tcTitle(c.quickScope), tcDetails(c.quickScope, MODULE), async ({ quickHistoryLock, personSearchPage: p, page }, testInfo) => {
     await applyAllureLabels(c.quickScope, MODULE);
     expect(await p.quickSearchScopes(), 'Quick Search Record Type offers "Person"').toContain('Person');
     const res = await quickSearch(p, DATA.lastName);
@@ -131,7 +131,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     await shot(page, testInfo, 'quick-search-results');
   });
 
-  test(tcTitle(c.quickName), tcDetails(c.quickName, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.quickName), tcDetails(c.quickName, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.quickName, MODULE);
     const part = DATA.lastName.slice(0, -1);
     const res = await quickSearch(p, part);
@@ -142,7 +142,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     expect(label(wrong, ids(wrong)), `rows whose name does not contain "${part}"`).toEqual([]);
   });
 
-  test(tcTitle(c.quickCase), tcDetails(c.quickCase, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.quickCase), tcDetails(c.quickCase, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.quickCase, MODULE);
     const t = DATA.lastName;
     const spellings = [t.toLowerCase(), t.toUpperCase(), t.split('').map((ch, i) => (i % 2 ? ch.toUpperCase() : ch.toLowerCase())).join('')];
@@ -160,7 +160,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     }
   });
 
-  test(tcTitle(c.quickEmailExact), tcDetails(c.quickEmailExact, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.quickEmailExact), tcDetails(c.quickEmailExact, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.quickEmailExact, MODULE);
     const typed = DATA.email.toUpperCase();
     const res = await quickSearch(p, typed);
@@ -169,7 +169,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     expect(await returned(p, res, { email: DATA.email }), `the owner of ${DATA.email} is returned`).toBe(true);
   });
 
-  test(tcTitle(c.quickEmailPartial), tcDetails(c.quickEmailPartial, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.quickEmailPartial), tcDetails(c.quickEmailPartial, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.quickEmailPartial, MODULE);
     const res = await quickSearch(p, DATA.emailDomain);
     expectOk(res);
@@ -179,7 +179,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     expect(res.rows.map(r => `${pid(r)}: ${r['Full Name']} <${r.Email}>`), `DEFECT: part of an email ("${DATA.emailDomain}") returned people`).toEqual([]);
   });
 
-  test(tcTitle(c.quickPhoneFormatted), tcDetails(c.quickPhoneFormatted, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.quickPhoneFormatted), tcDetails(c.quickPhoneFormatted, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.quickPhoneFormatted, MODULE);
     const res = await quickSearch(p, DATA.phoneFormatted);
     expectOk(res);
@@ -187,7 +187,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     expect(await returned(p, res, { name: DATA.phoneOwner }), `DEFECT: "${DATA.phoneFormatted}" is not normalized to ${DATA.phoneDigits}`).toBe(true);
   });
 
-  test(tcTitle(c.quickPhonePartial), tcDetails(c.quickPhonePartial, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.quickPhonePartial), tcDetails(c.quickPhonePartial, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.quickPhonePartial, MODULE);
     const res = await quickSearch(p, DATA.phoneLocal);
     expectOk(res);
@@ -195,7 +195,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     expect(await returned(p, res, { name: DATA.phoneOwner }), 'part of the phone number finds the person').toBe(true);
   });
 
-  test(tcTitle(c.quickTextNotPhone), tcDetails(c.quickTextNotPhone, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.quickTextNotPhone), tcDetails(c.quickTextNotPhone, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.quickTextNotPhone, MODULE);
     const t = DATA.lastName.toLowerCase();
     const res = await quickSearch(p, DATA.lastName);
@@ -206,7 +206,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     expect(label(unexplained, ids(unexplained)), 'every row matches by name or exact email (not by an empty phone match)').toEqual([]);
   });
 
-  test(tcTitle(c.quickNoMatch), tcDetails(c.quickNoMatch, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.quickNoMatch), tcDetails(c.quickNoMatch, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.quickNoMatch, MODULE);
     const res = await quickSearch(p, DATA.noMatch);
     await recordTestValues(testInfo, { search: DATA.noMatch, Results: res.total });
@@ -218,7 +218,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     if (shown !== null) expect(shown, '"Results: 0"').toBe(0);
   });
 
-  test(tcTitle(c.quickXss), tcDetails(c.quickXss, MODULE), async ({ personSearchPage: p, page }, testInfo) => {
+  test(tcTitle(c.quickXss), tcDetails(c.quickXss, MODULE), async ({ quickHistoryLock, personSearchPage: p, page }, testInfo) => {
     await applyAllureLabels(c.quickXss, MODULE);
     const payload = '<script>alert(1)</script>';
     const dialogs = [];
@@ -235,7 +235,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     expect(res.total, 'no person matches the script text').toBe(0);
   });
 
-  test(tcTitle(c.quickSql), tcDetails(c.quickSql, MODULE), async ({ personSearchPage: p, page }, testInfo) => {
+  test(tcTitle(c.quickSql), tcDetails(c.quickSql, MODULE), async ({ quickHistoryLock, personSearchPage: p, page }, testInfo) => {
     await applyAllureLabels(c.quickSql, MODULE);
     const payload = "' OR 1=1 --";
     const res = await quickSearch(p, payload);
@@ -245,7 +245,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     expect(res.total, 'DEFECT: injection text returned people').toBe(0);
   });
 
-  test(tcTitle(c.quickEmpty), tcDetails(c.quickEmpty, MODULE), async ({ personSearchPage: p, page }, testInfo) => {
+  test(tcTitle(c.quickEmpty), tcDetails(c.quickEmpty, MODULE), async ({ quickHistoryLock, personSearchPage: p, page }, testInfo) => {
     await applyAllureLabels(c.quickEmpty, MODULE);
     await p.chooseQuickSearchScope('Person');
     await p.quickSearchInput.fill('');
@@ -260,7 +260,7 @@ test.describe('Person Search - Criteria Specification (62237)', () => {
     await expect(p.quickSearchInput, 'page still usable').toBeVisible();
   });
 
-  test(tcTitle(c.quickDeleted), tcDetails(c.quickDeleted, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.quickDeleted), tcDetails(c.quickDeleted, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     test.skip(!DATA.deletedName, 'Set SEARCH_PERSON_DELETED_NAME to a deleted person (none in the sandbox)');
     await applyAllureLabels(c.quickDeleted, MODULE);
     const res = await quickSearch(p, DATA.deletedName);
@@ -697,7 +697,7 @@ ${shownError}`, 'no server error shown').not.toMatch(MESSAGES.serverError);
 
   // ================= 4. Result ordering =================
 
-  test(tcTitle(c.orderEmail), tcDetails(c.orderEmail, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.orderEmail), tcDetails(c.orderEmail, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.orderEmail, MODULE);
     const res = await quickSearch(p, DATA.email);
     expectOk(res);
@@ -711,7 +711,7 @@ ${shownError}`, 'no server error shown').not.toMatch(MESSAGES.serverError);
     expect(emailOf(res.rows[0]), 'exact email match is first').toBe(DATA.email.toLowerCase());
   });
 
-  test(tcTitle(c.orderPhone), tcDetails(c.orderPhone, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.orderPhone), tcDetails(c.orderPhone, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.orderPhone, MODULE);
     const res = await quickSearch(p, DATA.phoneE164);
     expectOk(res);
@@ -725,7 +725,7 @@ ${shownError}`, 'no server error shown').not.toMatch(MESSAGES.serverError);
     expect(res.rows[0]['Full Name'], 'exact phone match is first').toBe(DATA.phoneOwner);
   });
 
-  test(tcTitle(c.orderName), tcDetails(c.orderName, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.orderName), tcDetails(c.orderName, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.orderName, MODULE);
     const t = DATA.firstName.toLowerCase();
     const res = await quickSearch(p, DATA.firstName);
@@ -743,18 +743,18 @@ ${shownError}`, 'no server error shown').not.toMatch(MESSAGES.serverError);
     // Known defect (sandbox, 2026-12-10): the result is not ordered users-first across pages (e.g. UNNNNNNNNNUNUNUNN). Expected failure keeps the run
     // green while the bug is open; "expected to fail but passed" appears once it is fixed - then delete this line. SHOW_DEFECTS=true shows it as a failure.
     test.fail(process.env.SHOW_DEFECTS !== 'true', 'Known defect: users are not listed before non-users across the result');
-    // a last-name fragment matching both people with and without a user account (all users on one page)
+    // A broad last-name fragment: users and more than 100 non-users. The defect only shows on large results - a handful
+    // of rows can come back correctly ordered and would make this look fixed.
     const part = await test.step('Find a Last Name with users and non-users', async () => {
       const count = (t, isUser) => p.countPeople([
         { fieldId: 'LastName', operatorKey: 'contains', values: t }, { fieldId: 'HasUserAccount', operatorKey: 'equals', values: String(isUser) }]);
-      for (const t of [DATA.lastName.slice(0, -1), DATA.lastName, 'son', 'an', 'er', 'el', 'in', 'ar', 'e']) {
+      for (const t of ['a', 'e', 'an', 'er']) {
         const u = await count(t, true);
-        if (u > 0 && u <= 25 && (await count(t, false)) > 0) return t;
+        if (u > 0 && (await count(t, false)) > 100) return t;
       }
       return null;
     });
-    test.skip(!part, 'No last name in the sandbox is shared by people with and without a user account');
-    if (part !== DATA.lastName.slice(0, -1)) observe(testInfo, `"${DATA.lastName.slice(0, -1)}" matches only users now; used "${part}"`);
+    test.skip(!part, 'No last-name fragment in the sandbox matches users and more than 100 non-users');
     const base = await advancedSearch(p, { text: { LastName: part } }, 'Last Name');
     const users = await advancedSearch(p, { text: { LastName: part }, hasUser: 'yes' }, 'Users only');
     // whole result in server order: users sort first, so the grid's first page alone may hold only users
@@ -794,7 +794,7 @@ ${shownError}`, 'no server error shown').not.toMatch(MESSAGES.serverError);
 
   // ================= results / permissions =================
 
-  test(tcTitle(c.resultsView), tcDetails(c.resultsView, MODULE), async ({ personSearchPage: p, page }, testInfo) => {
+  test(tcTitle(c.resultsView), tcDetails(c.resultsView, MODULE), async ({ quickHistoryLock, personSearchPage: p, page }, testInfo) => {
     await applyAllureLabels(c.resultsView, MODULE);
     const res = await quickSearch(p, DATA.lastName);
     expectOk(res);
@@ -813,7 +813,7 @@ ${shownError}`, 'no server error shown').not.toMatch(MESSAGES.serverError);
     if (landing !== p.page) await landing.close();
   });
 
-  test(tcTitle(c.permission), tcDetails(c.permission, MODULE), async ({ personSearchPage: p }, testInfo) => {
+  test(tcTitle(c.permission), tcDetails(c.permission, MODULE), async ({ quickHistoryLock, personSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.permission, MODULE);
     const res = await quickSearch(p, DATA.lastName);
     expectOk(res);

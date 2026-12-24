@@ -279,7 +279,7 @@ test.describe('SMK-B Application health and navigation', () => {
   }
 
   for (const [name, entityId] of [['Person', 9], ['Company', 3], ['Account', 1]]) {
-    test(`SMK-B3 ${name} grid shows correct data`, smoke('SMK-B3'), async ({ searchResultsConfigPage: p }) => {
+    test(`SMK-B3 ${name} grid shows correct data`, smoke('SMK-B3'), async ({ searchPrefsLock, searchResultsConfigPage: p }) => {
       const { results } = await p.gotoSearch(entityId);
       expect(results.status, 'ResultsData status').toBe(200);
       expect(results.error, 'ResultsData error').toBeFalsy();
@@ -295,7 +295,7 @@ test.describe('SMK-B Application health and navigation', () => {
     });
   }
 
-  test('SMK-B4 Grid sorting works (Person search)', smoke('SMK-B4'), async ({ searchResultsConfigPage: p }) => {
+  test('SMK-B4 Grid sorting works (Person search)', smoke('SMK-B4'), async ({ searchPrefsLock, searchResultsConfigPage: p }) => {
     await p.gotoSearch(9);
     await p.switchToGrid();
     const title = (await p.headerTitles())[0];
@@ -431,7 +431,7 @@ test.describe('SMK-D / SMK-E Person CRUD, search and documents', () => {
   });
 
   // ---------------- Search / filter / sort ----------------
-  test('SMK-D6 Quick Search finds the new Person; unknown text finds nothing', smoke('SMK-D6', true), async ({ personSearchPage: s, page }) => {
+  test('SMK-D6 Quick Search finds the new Person; unknown text finds nothing', smoke('SMK-D6', true), async ({ quickHistoryLock, personSearchPage: s, page }) => {
     test.skip(!personId, 'SMK-D1 did not create a Person');
     await s.gotoStart();
     await expect(async () => {                                        // the search index can lag a few seconds

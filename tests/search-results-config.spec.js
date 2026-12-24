@@ -71,7 +71,11 @@ async function openWith(p, prefs) {
 }
 
 test.describe('Configure Search Results (62281)', () => {
-  test.beforeEach(async ({ searchResultsConfigPage: p }, testInfo) => {
+  // Every test rewrites the same user's saved Person search preferences, so they must not run in parallel.
+  // 'default' (not 'serial'): one at a time on one worker, and a failure does not skip the rest.
+  test.describe.configure({ mode: 'default' });
+
+  test.beforeEach(async ({ searchPrefsLock, searchResultsConfigPage: p }, testInfo) => {
     knownDefectFor(testInfo, c); // confirmed app defects (cases with `defect`) are expected to fail
     await p.gotoSearch(ENTITY);
     await restoreBaseline(p);

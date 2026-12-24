@@ -3,6 +3,7 @@
 // Pages are grouped by feature under pages/<feature>/.
 const base = require('@playwright/test');
 const { installSafeClick } = require('../utils/safeClick');
+const { acquireSearchLock } = require('../utils/searchPrefsLock');
 const { LoginPage } = require('../pages/login/loginPage');
 const { ResetPasswordPage } = require('../pages/login/resetPasswordPage');
 const { TotpAuthenticationPage } = require('../pages/login/totpAuthenticationPage');
@@ -81,6 +82,19 @@ const test = base.test.extend({
     installSafeClick(page);
     await use(page);
   },
+
+  // Request this in any test (or beforeEach) that changes the saved Person search settings: utils/searchPrefsLock.js.
+  // Held until the afterEach hooks are done. It has its own timeout, so waiting does not use up the test's time.
+  searchPrefsLock: [async ({}, use) => {
+    const release = await acquireSearchLock('prefs');
+    try { await use(); } finally { await release(); }
+  }, { timeout: 30 * 60_000 }],
+
+  // Same, for tests that Quick Search for a Person or read the stored Quick Search text.
+  quickHistoryLock: [async ({}, use) => {
+    const release = await acquireSearchLock('quickHistory');
+    try { await use(); } finally { await release(); }
+  }, { timeout: 30 * 60_000 }],
 
   // ---- network usage: bytes sent + received by the browser during the test (read by reporters/excel-reporter.js) ----
   // Runs automatically for every test; headers and bodies of every finished request of the context are counted.

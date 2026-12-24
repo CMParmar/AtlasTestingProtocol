@@ -63,8 +63,9 @@ class SearchResultsConfigPage extends MessageSearchPage {
    * Returns { prefs, results } - prefs = GetColumnPreferences JSON, results = the ResultsData capture.
    */
   async gotoSearch(entityId) {
-    const prefsP = this.page.waitForResponse(r => PREFS_GET.test(r.url()) && new RegExp(`entityId=${entityId}\\b`).test(r.url()), { timeout: 45_000 });
-    const resultsP = this.page.waitForRequest(r => RESULTS_DATA.test(r.url()) && r.method() === 'POST', { timeout: 45_000 });
+    // Both waits start before the page load, so allow them as long as a navigation (the sandbox can be slow).
+    const prefsP = this.page.waitForResponse(r => PREFS_GET.test(r.url()) && new RegExp(`entityId=${entityId}\\b`).test(r.url()), { timeout: 90_000 });
+    const resultsP = this.page.waitForRequest(r => RESULTS_DATA.test(r.url()) && r.method() === 'POST', { timeout: 90_000 });
     await this.open(`/Search?entityId=${entityId}`);
     const prefsRes = await prefsP;
     const prefs = await prefsRes.json().catch(() => ({}));

@@ -18,7 +18,21 @@ class PersonEditPage extends PersonPage {
   }
 
   async gotoEdit(id) {
-    await this.openCreatedRecord(`/Person/Edit/${id}`);
+    // The sandbox sometimes drops script downloads. Without them the page has no in-browser validation and Save
+    // posts the whole form, so reload until every script has arrived.
+    for (let attempt = 1; ; attempt++) {
+      const failed = [];
+      const onFailed = r => { if (r.resourceType() === 'script') failed.push(r.url()); };
+      this.page.on('requestfailed', onFailed);
+      try {
+        await this.openCreatedRecord(`/Person/Edit/${id}`);
+        await this.page.waitForLoadState('load');
+      } finally {
+        this.page.off('requestfailed', onFailed);
+      }
+      if (!failed.length) break;
+      if (attempt >= 3) throw new Error(`/Person/Edit/${id}: ${failed.length} script(s) failed to load 3 times, first ${failed[0]}`);
+    }
     await expect(this.page).toHaveURL(new RegExp(`/Person/Edit/${id}(?:[/?#]|$)`));
     await expect(this.firstName).toBeVisible();
   }

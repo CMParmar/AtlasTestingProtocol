@@ -235,7 +235,7 @@ test.describe('View and Manage Users (62332)', () => {
     await applyAllureLabels(c.createCancel, MODULE);
     await p.createUserButton.click();
     await expect(p.createDialog).toBeVisible();
-    await p.createCancelButton.click();
+    await p.cancelCreateDialog();
     await expect(p.createDialog).toHaveCount(0);
     await expect(page).toHaveURL(new RegExp(`${ROUTE.userList}(?:[/?#]|$)`));
     await expect(p.heading).toHaveText(TEXT.heading);

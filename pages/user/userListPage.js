@@ -60,6 +60,16 @@ class UserListPage extends BasePage {
     await this.page.waitForLoadState('networkidle').catch(() => {});   // filter / search handlers must be bound
   }
 
+  // ---- Create User scenario dialog -------------------------------------
+  /**
+   * Cancel on the Create User dialog. Bootstrap ignores a close request while the dialog is still animating open,
+   * so wait until it is fully shown (focus has moved into it) before clicking.
+   */
+  async cancelCreateDialog() {
+    await this.page.waitForFunction(() => document.querySelector('#confirmModal.show')?.contains(document.activeElement));
+    await this.createCancelButton.click();
+  }
+
   // ---- Filters / search ------------------------------------------------
   async selectStatus(value) {
     await this.statusFilter.selectOption(value);
@@ -89,7 +99,12 @@ class UserListPage extends BasePage {
 
   /** Sorts by the n-th column header (1 = Name, 2 = Email ...); each call advances the sort direction. */
   async sortBy(columnIndex) {
-    await this.headerCells.nth(columnIndex - 1).click();
+    const header = this.headerCells.nth(columnIndex - 1);
+    const before = await header.getAttribute('aria-sort');
+    await header.click();
+    // The table redraws shortly after the click: aria-sort changes together with the rows, so wait for it.
+    const handle = await header.elementHandle();
+    await this.page.waitForFunction(([th, old]) => th.getAttribute('aria-sort') !== old, [handle, before]);
   }
 
   // ---- Reading the table -------------------------------------------------

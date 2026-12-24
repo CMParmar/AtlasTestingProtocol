@@ -53,7 +53,10 @@ async function quickInCard(p, text) {
 }
 
 test.describe('Execute Quick Search (62466)', () => {
-  test.beforeEach(async ({ quickSearchPage: p }, testInfo) => {
+  // The tests share one user's Quick Search history: one at a time here, and the lock covers the other spec files.
+  test.describe.configure({ mode: 'default' });
+
+  test.beforeEach(async ({ quickHistoryLock, quickSearchPage: p }, testInfo) => {
     knownDefectFor(testInfo, c); // confirmed app defects (cases with `defect`) are expected to fail
     await p.gotoStart(SCOPE);
   });
@@ -271,7 +274,7 @@ test.describe('Execute Quick Search (62466)', () => {
 
   // ================= MF-3: sort =================
 
-  test(tcTitle(c.defaultRelevance), tcDetails(c.defaultRelevance, MODULE), async ({ quickSearchPage: p, page }, testInfo) => {
+  test(tcTitle(c.defaultRelevance), tcDetails(c.defaultRelevance, MODULE), async ({ searchPrefsLock, quickSearchPage: p, page }, testInfo) => {
     await applyAllureLabels(c.defaultRelevance, MODULE);
     const res = await quickInCard(p, DATA.text);
     const primary = await p.selectedSort('primary');
@@ -282,7 +285,7 @@ test.describe('Execute Quick Search (62466)', () => {
     expect(orderOf(res).filter(o => !/^relevance/.test(o)), 'no column order sent (relevance order)').toEqual([]);
   });
 
-  test(tcTitle(c.relevanceOrder), tcDetails(c.relevanceOrder, MODULE), async ({ quickSearchPage: p, page }, testInfo) => {
+  test(tcTitle(c.relevanceOrder), tcDetails(c.relevanceOrder, MODULE), async ({ searchPrefsLock, quickSearchPage: p, page }, testInfo) => {
     await applyAllureLabels(c.relevanceOrder, MODULE);
     const seen = {};
     for (const text of [DATA.text, DATA.broadText]) {
@@ -298,7 +301,7 @@ test.describe('Execute Quick Search (62466)', () => {
     }
   });
 
-  test(tcTitle(c.relevanceOnlyQuick), tcDetails(c.relevanceOnlyQuick, MODULE), async ({ quickSearchPage: p }, testInfo) => {
+  test(tcTitle(c.relevanceOnlyQuick), tcDetails(c.relevanceOnlyQuick, MODULE), async ({ searchPrefsLock, quickSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.relevanceOnlyQuick, MODULE);
     await quickInCard(p, DATA.text);
     const texts = list => list.map(o => o.text);
@@ -313,7 +316,7 @@ test.describe('Execute Quick Search (62466)', () => {
     expect(advanced.secondary, 'Advanced: no Relevance (secondary)').not.toContain('Relevance');
   });
 
-  test(tcTitle(c.userSort), tcDetails(c.userSort, MODULE), async ({ quickSearchPage: p }, testInfo) => {
+  test(tcTitle(c.userSort), tcDetails(c.userSort, MODULE), async ({ searchPrefsLock, quickSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.userSort, MODULE);
     const before = await quickInCard(p, DATA.text);
     try {
@@ -342,7 +345,7 @@ test.describe('Execute Quick Search (62466)', () => {
     expect(other, 'other entity history unchanged').toBe(otherBefore);
   });
 
-  test(tcTitle(c.sortStored), tcDetails(c.sortStored, MODULE), async ({ quickSearchPage: p }, testInfo) => {
+  test(tcTitle(c.sortStored), tcDetails(c.sortStored, MODULE), async ({ searchPrefsLock, quickSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.sortStored, MODULE);
     await quickInCard(p, DATA.text);
     const w = p.watch();
@@ -361,7 +364,7 @@ test.describe('Execute Quick Search (62466)', () => {
     }
   });
 
-  test(tcTitle(c.independentFromAdvanced), tcDetails(c.independentFromAdvanced, MODULE), async ({ quickSearchPage: p }, testInfo) => {
+  test(tcTitle(c.independentFromAdvanced), tcDetails(c.independentFromAdvanced, MODULE), async ({ searchPrefsLock, quickSearchPage: p }, testInfo) => {
     await applyAllureLabels(c.independentFromAdvanced, MODULE);
     const unique = `${DATA.tag}i`;
     try {
@@ -388,7 +391,7 @@ test.describe('Execute Quick Search (62466)', () => {
 
   // ================= MF-5: inherited result surface =================
 
-  test(tcTitle(c.inheritsResults), tcDetails(c.inheritsResults, MODULE), async ({ quickSearchPage: p, page }, testInfo) => {
+  test(tcTitle(c.inheritsResults), tcDetails(c.inheritsResults, MODULE), async ({ searchPrefsLock, quickSearchPage: p, page }, testInfo) => {
     await applyAllureLabels(c.inheritsResults, MODULE);
     const first = await quickInCard(p, DATA.text);
     const grid = await p.switchToGrid();

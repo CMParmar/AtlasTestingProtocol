@@ -59,7 +59,7 @@ async function restoreBaseline(p) {
 }
 
 test.describe('Base Search Entity Records (62383)', () => {
-  test.beforeEach(async ({ baseSearchPage: p }, testInfo) => {
+  test.beforeEach(async ({ searchPrefsLock, baseSearchPage: p }, testInfo) => {
     knownDefectFor(testInfo, c); // confirmed app defects (cases with `defect`) are expected to fail
     // Grid must be stored while criteria exist (a switch without criteria is not stored), then the criteria cleared
     await p.gotoSearch(ENTITY);

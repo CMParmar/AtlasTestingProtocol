@@ -108,7 +108,7 @@ const HAS_USER = { yes: 'Yes', no: 'No', specOptions: ['All', 'Is User', 'Is Not
 
 const MESSAGES = {
   selectFromList: /please select a value from the list/i,
-  serverError: /exception|stack trace|sql|server error|something went wrong/i,
+  serverError: /exception|stack trace|\bsql\b|server error|something went wrong/i,   // \bsql\b: not "TSQL" in a job title
 };
 
 const tc = (no, def) => ({ id: `TC_PER_${String(no).padStart(3, '0')}`, ...def });
