@@ -1,3 +1,4 @@
+const { expect } = require('@playwright/test');
 const { BasePage } = require('../basePage');
 
 const CLOCK_IN = /\/TimeClock\/ClockIn/i;
@@ -208,7 +209,10 @@ class TimeClockEditPage extends BasePage {
   async setNotes(text) { await this.internalNotes.fill(text); }
 
   async setBillable(on) {
-    await this.billable.setChecked(on, { force: true });
+    // retried: the drawer may still be sliding in, leaving the switch outside the viewport
+    await expect(async () => {
+      await this.billable.setChecked(on, { force: true, timeout: 5_000 });
+    }).toPass({ timeout: 30_000 });
   }
 
   /**

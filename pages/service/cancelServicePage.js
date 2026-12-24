@@ -1,3 +1,4 @@
+const { expect } = require('@playwright/test');
 const { ServiceEditPage } = require('./serviceEditPage');
 
 const EDIT = /\/Service\/Edit\/\d+/i;
@@ -188,8 +189,13 @@ class CancelServicePage extends ServiceEditPage {
   /** Chooses `statusName` in the status dropdown of a work item row (by id) and returns the toast text that answers it. */
   async tryChangeWorkItemStatus(workItemId, statusName) {
     const row = this.page.locator(`#pane-workitems tr.work-item-row[data-workitem-id="${workItemId}"]`);
+    // the "saved" toast of the cancel can still be up, so wait for a message that was not there before
+    const seen = new Set(await this.toasts.allInnerTexts());
     await row.locator('.wi-status-trigger').click();
     await row.locator(`.wi-status-option[data-status-name="${statusName}"]`).click();
+    await expect.poll(async () => (await this.toasts.allInnerTexts()).some(t => !seen.has(t)), { timeout: 15_000 })
+      .toBe(true)
+      .catch(() => {});
     return this.nextToast();
   }
 
