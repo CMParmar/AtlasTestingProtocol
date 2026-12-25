@@ -43,6 +43,18 @@ class BasePage {
     // -----------------------------------------------------------------
   }
 
+  /**
+   * Waits until the shared confirm dialog has finished fading in. The app closes it from the button's handler, and
+   * Bootstrap ignores that while the fade is still running: an early click leaves the dialog stuck open for good.
+   */
+  async waitForModalShown() {
+    await this.page.waitForFunction(() => {
+      const el = document.getElementById('confirmModal');
+      const modal = el && window.bootstrap?.Modal.getInstance(el);
+      return !!modal && el.classList.contains('show') && !modal._isTransitioning;
+    }, null, { timeout: 30_000 });
+  }
+
   // ---- Added for the Person / Company / Account / Project / Admin Reset pages ----
 
   async open(path, options = {}) {

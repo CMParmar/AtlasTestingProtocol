@@ -213,12 +213,35 @@ class DocumentPage extends BasePage {
 
   /** Chooses a local file; the upload starts at once in the background. Does not wait for it. */
   async chooseFile(filePath) {
+    this.recordUploadFailures();
     await this.fileInput.setInputFiles(filePath);
+  }
+
+  /** Keeps the requests that fail during an upload, so a timed-out upload says why. */
+  recordUploadFailures() {
+    this.uploadFailures = [];
+    if (this.watchingUploads) return;
+    this.watchingUploads = true;
+    // host and path only: the query string of a signed upload URL carries credentials
+    const where = request => `${request.method()} ${new URL(request.url()).host}${new URL(request.url()).pathname}`;
+    this.page.on('requestfailed', request => {
+      this.uploadFailures.push(`${where(request)}: ${request.failure()?.errorText}`);
+    });
+    this.page.on('response', async response => {
+      if (response.status() < 400) return;
+      const body = await response.text().catch(() => '');
+      const code = body.match(/<Code>([^<]*)<\/Code>/)?.[1] || '';
+      this.uploadFailures.push(`${where(response.request())}: HTTP ${response.status()} ${code}`);
+    });
   }
 
   /** Waits until the background upload is verified (hidden #file-upload-status = complete). */
   async waitForUploadComplete(timeout = 60_000) {
-    await this.page.waitForFunction(() => document.getElementById('file-upload-status')?.value === 'complete', null, { timeout });
+    await this.page.waitForFunction(() => document.getElementById('file-upload-status')?.value === 'complete', null, { timeout })
+      .catch(error => {
+        error.message += `\nFailed requests during the upload: ${(this.uploadFailures || []).join('; ') || 'none'}`;
+        throw error;
+      });
   }
 
   /** Waits until the file metadata (extension, MIME type, size) has been calculated. */
@@ -313,6 +336,7 @@ class DocumentPage extends BasePage {
 
   /** Edit drawer, StorageType File: picks a replacement file (button reads "Replace File"). */
   async replaceFile(filePath) {
+    this.recordUploadFailures();
     await this.fileInput.setInputFiles(filePath);
   }
 
@@ -363,8 +387,9 @@ class DocumentPage extends BasePage {
     await this.clickUntilClosed(this.goBackButton);
   }
 
-  /** On the slow CI runner a click made while the dialog is still fading in is ignored: click again until it closes. */
+  /** Clicks a button of the confirm dialog once it has faded in, again if the dialog stays open. */
   async clickUntilClosed(button) {
+    await this.waitForModalShown();
     await expect(async () => {
       if (await button.isVisible()) await button.click({ timeout: 5_000 });
       await this.confirmModal.waitFor({ state: 'hidden', timeout: 5_000 });

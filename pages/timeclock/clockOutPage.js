@@ -156,7 +156,7 @@ class ClockOutPage extends BasePage {
   async saveOnFreeSlot({ start = '03:00', end = '03:45', notes, billable, markComplete } = {}) {
     let answer;
     let day;
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < 15; attempt++) {
       day = this.randomPastDay();
       await this.fillSlot({ day, start, end });
       if (notes !== undefined) await this.setNotes(notes);

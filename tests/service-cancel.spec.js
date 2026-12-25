@@ -312,11 +312,9 @@ test.describe('Service - Cancel Service', () => {
     await sp.detailsTab.click();
     await sp.startCancel();
     await sp.cancelReason.fill(SHORT_REASON);
-    // a slow runner can ignore a click made while the dialog is still opening
-    await expect(async () => {
-      if (await sp.cancelGoBack.isVisible()) await sp.cancelGoBack.click({ timeout: 5_000 });
-      await expect(sp.cancelDialog, 'Dialog closed').toBeHidden({ timeout: 5_000 });
-    }).toPass({ timeout: 30_000 });
+    await sp.waitForModalShown();
+    await sp.cancelGoBack.click();
+    await expect(sp.cancelDialog, 'Dialog closed').toBeHidden();
     await sp.gotoEdit(id);
     expect(await sp.valueText(sp.status), 'Service still Active').toBe(STATUS.active);
     await expect(sp.canceledBanner, 'No canceled banner').toHaveCount(0);

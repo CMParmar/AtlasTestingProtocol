@@ -129,7 +129,6 @@ test.describe('View & Edit Document (62432)', () => {
     await recordTestValues(testInfo, { 'Document Title': title, 'New Title': newTitle, 'New Category': 'Issue Document', 'New Description': 'Edited by automation', 'Customer Viewable': 'Off' });
     await documentPage.openParentDocuments();
     await documentPage.addCloudDocument({ title, category: 'Specification', description: 'Original description' });
-    const before = await documentPage.getResultCount();
 
     await documentPage.openEdit(title);
     await documentPage.fillName(newTitle);
@@ -139,10 +138,10 @@ test.describe('View & Edit Document (62432)', () => {
     await documentPage.saveAndWait();
 
     await expect(documentPage.drawer, 'Drawer closes after save (MF-12)').toHaveCount(0);
-    await expect(documentPage.card(newTitle), 'Document listed under its new title').toBeVisible();
+    // only this test's own cards are counted: tests running in parallel add documents to the same list
+    await expect(documentPage.card(newTitle), 'Edit does not add a document').toHaveCount(1);
     await expect(documentPage.card(title), 'Old title no longer listed').toHaveCount(0);
     expect(await documentPage.getCardMeta(newTitle)).toMatchObject({ Category: 'Issue Document', Description: 'Edited by automation' });
-    expect(await documentPage.getResultCount(), 'Edit does not add a document').toBe(before);
 
     await documentPage.openEdit(newTitle);
     expect(await documentPage.readForm(), 'Saved values reload into the drawer').toMatchObject({ name: newTitle, category: 'Issue Document', description: 'Edited by automation', customerViewable: false });

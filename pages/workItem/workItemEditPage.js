@@ -172,11 +172,9 @@ class WorkItemEditPage extends WorkItemsPage {
     if (!(await this.overlay.isVisible())) await this.openReminder();
     await this.reminderRemove.click();
     await expect(this.reminderRemoveConfirm, 'Remove reminder confirmation').toBeVisible({ timeout: 10_000 });
-    // a slow runner can ignore a click made while the confirmation is still opening
-    await expect(async () => {
-      if (await this.reminderRemoveConfirm.isVisible()) await this.reminderRemoveConfirm.click({ timeout: 5_000 });
-      await expect(this.reminderRemoveConfirm).toBeHidden({ timeout: 5_000 });
-    }).toPass({ timeout: 30_000 });
+    await this.waitForModalShown();
+    await this.reminderRemoveConfirm.click();
+    await expect(this.reminderRemoveConfirm).toBeHidden({ timeout: 10_000 });
   }
 
   // ================================================================== Work Item page
